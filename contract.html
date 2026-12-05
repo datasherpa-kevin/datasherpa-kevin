@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>자문 계약서 | 데이터셰르파</title>
-<!-- 고객별 계약 링크로만 들어오는 페이지라 검색에 노출하지 않습니다 -->
+<!-- 대표님이 살롱에서 아이패드로 계약 서명을 받을 때 여는 주소라 검색에 노출하지 않습니다 -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -19,63 +19,41 @@ body{font-family:'Noto Sans KR','Inter',sans-serif;color:#0F0829;word-break:keep
 header .in{max-width:820px;margin:0 auto;padding:18px 16px;display:flex;align-items:center;justify-content:space-between}
 header a.logo{text-decoration:none;font-family:Inter,sans-serif;font-weight:800;font-size:24px;letter-spacing:-1px;display:inline-flex;align-items:center;gap:10px}
 header a.logo img{width:34px;height:34px;border-radius:9px;display:block}
-header a.help{font-size:14px;color:#6B6680;text-decoration:none}
-main{max-width:820px;margin:0 auto;padding:0 0 40px}
-#frame{width:100%;height:2400px;border:0;display:block;background:transparent}
 .notice{max-width:760px;margin:24px 16px;padding:20px 22px;background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(15,8,41,.05);line-height:1.7}
 @media(min-width:800px){.notice{margin:24px auto}}
 .notice h1{font-size:22px;margin:0 0 6px}
 .notice p{margin:0;color:#6B6680}
-footer{text-align:left;max-width:820px;margin:0 auto;padding:16px;font-size:13px;color:#6B6680}
+.notice a{color:#7F40E2}
 </style>
+<script>
+/*
+ * 온라인 자문 계약서 서명 페이지
+ * 이 주소(datasherpa.co.kr/contract)를 열면 대표님 구글 계정의 Apps Script 웹 앱으로 바로 넘어갑니다(리디렉션).
+ * 아이패드에서 PDF 내려받기가 막히지 않도록 페이지 안에 끼워 넣지 않고 넘기는 방식입니다.
+ */
+// ▼▼▼ [대표님 작업] Apps Script 웹 앱 주소(…/exec로 끝남)를 아래 따옴표 안에 붙여 넣으세요 ▼▼▼
+var WEBAPP_URL = ''; // 예: 'https://script.google.com/macros/s/XXXX/exec'
+// ▲▲▲ 비워 두면 "준비하고 있습니다" 안내가 보입니다 ▲▲▲
+var WEBAPP_OK = /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec$/.test(WEBAPP_URL);
+if (WEBAPP_OK) location.replace(WEBAPP_URL);
+</script>
 </head>
 <body>
 <header><div class="in">
   <a class="logo" href="/"><img src="/logo-icon.png" alt="" width="34" height="34"><span><span class="wm">datasherpa</span><span style="color:#16B79B">.</span></span></a>
-  <a class="help" href="https://ig.me/m/kevin_datasherpa">문의하기</a>
 </div></header>
-
-<main id="main"></main>
-
-<footer>데이터셰르파(대표 김정훈) · 사업자등록번호 536-06-01650 · 010-7112-6118</footer>
-
+<div class="notice">
+  <h1 id="t">계약서 페이지를 준비하고 있습니다</h1>
+  <p id="p">조금 뒤에 다시 열어 주시거나 데이터셰르파로 문의해 주세요.</p>
+</div>
 <script>
-/*
- * 온라인 자문 계약서 서명 페이지
- * 실제 계약서 화면과 서명 저장은 대표님 구글 계정의 Apps Script 웹앱이 맡습니다.
- * 웹앱을 배포한 뒤 나오는 주소(…/exec)를 아래 WEBAPP_URL에 넣으면 페이지가 열립니다.
- * 고객에게 보내는 링크: https://www.datasherpa.co.kr/contract?id=계약번호
- */
-// ▼▼▼ [대표님 작업] Apps Script 웹 앱 주소(…/exec로 끝남)를 아래 따옴표 안에 붙여 넣으세요 ▼▼▼
-var WEBAPP_URL = ''; // 예: 'https://script.google.com/macros/s/XXXX/exec'
-// ▲▲▲ 비워 두면 고객에게 "준비하고 있습니다" 안내가 보입니다 ▲▲▲
-
-(function () {
-  var main = document.getElementById('main');
-  var id = new URLSearchParams(location.search).get('id') || '';
-  function notice(title, text) {
-    main.innerHTML = '<div class="notice"><h1></h1><p></p></div>';
-    main.querySelector('h1').textContent = title;
-    main.querySelector('p').textContent = text;
-  }
-  if (!WEBAPP_URL) return notice('계약서 페이지를 준비하고 있습니다', '조금 뒤에 다시 열어 주시거나 데이터셰르파로 문의해 주세요.');
-  if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) return notice('계약 링크를 확인해 주세요', '데이터셰르파에서 받으신 계약 링크로 들어와 주세요.');
-
-  var f = document.createElement('iframe');
-  f.id = 'frame';
-  f.title = '데이터셰르파 자문 계약서';
-  f.src = WEBAPP_URL + '?id=' + encodeURIComponent(id);
-  f.setAttribute('allow', 'clipboard-write');
-  main.appendChild(f);
-
-  // 웹앱 화면 높이에 맞춰 iframe 높이를 조절합니다 (구글 웹앱이 보내는 높이 값만 받습니다)
-  window.addEventListener('message', function (e) {
-    if (!/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
-    var h = e.data && e.data.dsContractHeight;
-    if (typeof h === 'number' && h > 300 && h < 20000) f.style.height = (h + 40) + 'px';
-    if (e.data && e.data.dsContractDone) window.scrollTo(0, 0);
-  });
-})();
+if (WEBAPP_OK) {
+  document.getElementById('t').textContent = '계약서 화면으로 이동하고 있습니다';
+  var p = document.getElementById('p'), a = document.createElement('a');
+  p.textContent = '';
+  a.href = WEBAPP_URL; a.textContent = '넘어가지 않으면 여기를 눌러 주세요';
+  p.appendChild(a);
+}
 </script>
 </body>
 </html>
