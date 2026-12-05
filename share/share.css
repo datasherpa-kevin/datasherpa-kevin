@@ -1,0 +1,56 @@
+/* 데이터셰르파 카카오톡 공유 페이지 공통 스타일 */
+body{margin:0;background:#0E0B1F;color:#F5F3FF;font-family:'Noto Sans KR',Inter,sans-serif;word-break:keep-all}
+a{color:#C4B5FD}a:hover{color:#fff}
+.wm{background:linear-gradient(90deg,#7C3AED 0%,#C147C2 55%,#F0509E 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-head{border-bottom:1px solid #241C45}
+.sp-head a{display:inline-flex;align-items:center;gap:10px;padding:16px 20px;text-decoration:none;font:800 22px/1 Inter,sans-serif;letter-spacing:-.5px}
+.sp-head img{width:32px;height:32px;border-radius:8px}
+.sp-main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+.sp-hero{display:block;width:100%;height:auto;border-radius:18px;border:1px solid #2A2150;background:#171231}
+.sp-eyebrow{margin:28px 0 8px;font:600 13px Inter,sans-serif;letter-spacing:2px;color:#2DD4BF}
+.sp-main h1{margin:0 0 16px;font-size:clamp(26px,5vw,36px);line-height:1.3;font-weight:900;letter-spacing:-1px}
+.sp-body{font-size:17px;line-height:1.85;color:#C9C3E6}
+.sp-body p{margin:0 0 14px}
+.sp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.sp-stats div{background:#171231;border:1px solid #2A2150;border-radius:14px;padding:14px 16px}
+.sp-stats small{display:block;font-size:13px;color:#A9A2CC}
+.sp-stats strong{display:block;margin-top:4px;font-size:22px}
+.sp-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.sp-cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:700}
+.sp-cta .pri{background:linear-gradient(90deg,#7C3AED,#F0509E);color:#fff}
+.sp-cta .sec{border:1px solid #4A3F7A;color:#F5F3FF}
+.sp-foot{border-top:1px solid #241C45;padding:24px 20px;text-align:center;font-size:13px;color:#8E86B8}
+
+/* 보내는 분 전용 패널 (#send) */
+.sh-panel{background:#F7F5FC;color:#1A1530;border-bottom:4px solid #7C3AED}
+.sh-wrap{max-width:720px;margin:0 auto;padding:24px 20px 28px}
+.sh-eyebrow{margin:0 0 6px;font-size:13px;color:#6D28D9;font-weight:700}
+.sh-panel h2{margin:0 0 16px;font-size:24px;font-weight:900}
+.sh-preview{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #E4DFF3;border-radius:14px;padding:12px;margin-bottom:14px}
+.sh-thumb{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:#eee}
+.sh-preview strong{font-size:16px}
+.sh-pdesc{margin:4px 0 0;font-size:14px;color:#5B5478;line-height:1.5}
+.sh-warn{background:#FFF4E5;border:1px solid #F5C27A;color:#7A4B00;border-radius:12px;padding:12px 14px;font-size:15px}
+.sh-names{background:#fff;border:1px solid #E4DFF3;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.sh-names summary{cursor:pointer;font-weight:700;min-height:28px}
+.sh-help{font-size:14px;color:#5B5478;line-height:1.6}
+.sh-names textarea{width:100%;box-sizing:border-box;border:1px solid #D7D0EE;border-radius:10px;padding:10px;font:15px/1.6 'Noto Sans KR',sans-serif}
+.sh-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:15px}
+.sh-total{width:80px;padding:8px;border:1px solid #D7D0EE;border-radius:8px;font-size:15px}
+.sh-panel button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #CFC6EE;background:#fff;color:#1A1530;font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer}
+.sh-panel button:focus-visible,.sh-panel input:focus-visible{outline:3px solid #2DD4BF;outline-offset:2px}
+.sh-progress{margin:8px 0 12px}
+.sh-bar{height:10px;border-radius:99px;background:#E4DFF3;overflow:hidden}
+.sh-bar span{display:block;height:100%;background:linear-gradient(90deg,#7C3AED,#F0509E);transition:width .3s}
+.sh-count{margin:8px 0 0;font-weight:700;font-size:15px}
+.sh-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:60vh;overflow:auto}
+.sh-item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:#fff;border:1px solid #E4DFF3;border-radius:12px;padding:10px 12px}
+.sh-item.is-sent{background:#ECFDF8;border-color:#9EE6D3}
+.sh-check{display:flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap}
+.sh-check input{width:22px;height:22px}
+.sh-who{font-size:14px;color:#5B5478;line-height:1.5;min-width:0}
+.sh-panel .sh-send{background:#FEE500;border-color:#FEE500;color:#191919}
+.sh-item.is-sent .sh-send{background:#fff;border-color:#CFC6EE;color:#5B5478}
+.sh-foot{margin-top:14px}
+.sh-view{font-size:14px;color:#6D28D9}
+@media (max-width:520px){.sh-item{grid-template-columns:1fr auto}.sh-who{grid-column:1/-1;grid-row:2}}
