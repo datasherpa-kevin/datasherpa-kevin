@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자문 계약서 | 데이터셰르파</title>
+<!-- 대표님이 살롱에서 아이패드로 계약 서명을 받을 때 여는 주소라 검색에 노출하지 않습니다 -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbxn4w_tjr9gdh57EgxE9fi6u6nUldosYeb5ogJzHWm3l8HCGn9ntTnRNmNkG-gj4OSW/exec">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+/* 데이터셰르파 디자인 톤앤매너 가이드: 소프트 라이트 배경, 로고 왼쪽 위 */
+html,body{margin:0}
+body{font-family:'Noto Sans KR','Inter',sans-serif;color:#0F0829;word-break:keep-all;
+  background:radial-gradient(circle at 92% 6%,#E7E2F9 0,transparent 38%),radial-gradient(circle at 4% 30%,#F7E0F0 0,transparent 34%),radial-gradient(circle at 80% 96%,rgba(46,230,197,.16) 0,transparent 30%),#F6F3FA;min-height:100vh}
+.wm{background:linear-gradient(90deg,#7F40E2 0%,#BD47C3 55%,#FE4FA4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+header .in{max-width:820px;margin:0 auto;padding:18px 16px;display:flex;align-items:center;justify-content:space-between}
+header a.logo{text-decoration:none;font-family:Inter,sans-serif;font-weight:800;font-size:24px;letter-spacing:-1px;display:inline-flex;align-items:center;gap:10px}
+header a.logo img{width:34px;height:34px;border-radius:9px;display:block}
+.notice{max-width:760px;margin:24px 16px;padding:20px 22px;background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(15,8,41,.05);line-height:1.7}
+@media(min-width:800px){.notice{margin:24px auto}}
+.notice h1{font-size:22px;margin:0 0 6px}
+.notice p{margin:0;color:#6B6680}
+.notice a{color:#7F40E2}
+</style>
+<script>
+/*
+ * 온라인 자문 계약서 서명 페이지
+ * 이 주소(datasherpa.co.kr/contract)를 열면 대표님 구글 계정의 Apps Script 웹 앱으로 바로 넘어갑니다(리디렉션).
+ * 아이패드에서 PDF 내려받기가 막히지 않도록 페이지 안에 끼워 넣지 않고 넘기는 방식입니다.
+ */
+// ▼▼▼ Apps Script 웹 앱 주소(…/exec). 다시 배포해도 주소는 그대로입니다 ▼▼▼
+var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxn4w_tjr9gdh57EgxE9fi6u6nUldosYeb5ogJzHWm3l8HCGn9ntTnRNmNkG-gj4OSW/exec';
+// ▲▲▲ 주소를 바꾸면 위 meta refresh 줄의 주소도 같이 바꿔 주세요 ▲▲▲
+var WEBAPP_OK = /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec$/.test(WEBAPP_URL);
+if (WEBAPP_OK) location.replace(WEBAPP_URL);
+</script>
+</head>
+<body>
+<header><div class="in">
+  <a class="logo" href="/"><img src="/logo-icon.png" alt="" width="34" height="34"><span><span class="wm">datasherpa</span><span style="color:#16B79B">.</span></span></a>
+</div></header>
+<div class="notice">
+  <h1 id="t">계약서 페이지를 준비하고 있습니다</h1>
+  <p id="p">조금 뒤에 다시 열어 주시거나 데이터셰르파로 문의해 주세요.</p>
+</div>
+<script>
+if (WEBAPP_OK) {
+  document.getElementById('t').textContent = '계약서 화면으로 이동하고 있습니다';
+  var p = document.getElementById('p'), a = document.createElement('a');
+  p.textContent = '';
+  a.href = WEBAPP_URL; a.textContent = '넘어가지 않으면 여기를 눌러 주세요';
+  p.appendChild(a);
+}
+</script>
+</body>
+</html>
