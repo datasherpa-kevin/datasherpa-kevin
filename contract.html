@@ -7,6 +7,7 @@
 <!-- 대표님이 살롱에서 아이패드로 계약 서명을 받을 때 여는 주소라 검색에 노출하지 않습니다 -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbxn4w_tjr9gdh57EgxE9fi6u6nUldosYeb5ogJzHWm3l8HCGn9ntTnRNmNkG-gj4OSW/exec">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
@@ -31,9 +32,9 @@ header a.logo img{width:34px;height:34px;border-radius:9px;display:block}
  * 이 주소(datasherpa.co.kr/contract)를 열면 대표님 구글 계정의 Apps Script 웹 앱으로 바로 넘어갑니다(리디렉션).
  * 아이패드에서 PDF 내려받기가 막히지 않도록 페이지 안에 끼워 넣지 않고 넘기는 방식입니다.
  */
-// ▼▼▼ [대표님 작업] Apps Script 웹 앱 주소(…/exec로 끝남)를 아래 따옴표 안에 붙여 넣으세요 ▼▼▼
-var WEBAPP_URL = ''; // 예: 'https://script.google.com/macros/s/XXXX/exec'
-// ▲▲▲ 비워 두면 "준비하고 있습니다" 안내가 보입니다 ▲▲▲
+// ▼▼▼ Apps Script 웹 앱 주소(…/exec). 다시 배포해도 주소는 그대로입니다 ▼▼▼
+var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxn4w_tjr9gdh57EgxE9fi6u6nUldosYeb5ogJzHWm3l8HCGn9ntTnRNmNkG-gj4OSW/exec';
+// ▲▲▲ 주소를 바꾸면 위 meta refresh 줄의 주소도 같이 바꿔 주세요 ▲▲▲
 var WEBAPP_OK = /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec$/.test(WEBAPP_URL);
 if (WEBAPP_OK) location.replace(WEBAPP_URL);
 </script>
