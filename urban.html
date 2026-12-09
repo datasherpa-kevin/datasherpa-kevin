@@ -7,7 +7,7 @@
 <title>URBAN · 데이터셰르파</title>
 <meta name="description" content="비공개 페이지입니다.">
 <link rel="icon" href="logo-icon.png">
-<script>try{if(localStorage.getItem("urban-theme")==="day")document.documentElement.dataset.theme="day"}catch(e){}</script>
+<script>try{if(localStorage.getItem("urban-theme")==="day")document.documentElement.dataset.theme="day"}catch(e){}try{(new URLSearchParams(location.search).get("t")||"").split(",").forEach(function(k){if(/^n[a-z]$/.test(k))document.documentElement.classList.add("t-"+k)})}catch(e){}</script>
 <style>
 :root{
   --bg:#0E0B1F; --surface:#1B1638; --surface2:#171231; --line:#2A2150; --ink:#F7F5FC; --muted:#A9A2CC; --soft:#C9C3E6;
@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .wm{background:linear-gradient(90deg,#7C3AED 0%,#C147C2 55%,#F0509E 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tr{display:flex;align-items:center;gap:10px;transition:margin .3s}
 body.open .tr{margin-right:50px}
-.tbtn{font:inherit;font-size:12px;font-weight:700;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--ov);color:var(--soft);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tbtn{font:inherit;font-size:12px;font-weight:700;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--soft);cursor:pointer}
 .tbtn:hover{border-color:var(--a2)}
 .sample{font-size:11.5px;font-weight:600;padding:7px 12px;border-radius:99px;border:1px solid rgba(240,80,158,.55);color:#f9a8d4;background:rgba(240,80,158,.10);transition:margin .3s}
 body.open .sample{display:none}
@@ -220,6 +220,13 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 .lab{font-size:10.5px;font-weight:700;fill:#0E0B1F;pointer-events:none;font-family:var(--num)}
 .tot{font-size:11.5px;font-weight:800;fill:var(--ink);pointer-events:none;font-family:var(--num)}
 
+/* ---------- 시험용 스위치 (?t=na,nf,ny,ns,nc,nt) ---------- */
+html.t-na *,html.t-na *::before,html.t-na *::after{animation:none!important}
+html.t-nf *{filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.t-ny .yfix{display:none!important}
+html.t-ns body.open .stage{visibility:hidden}
+html.t-nc #fx{display:none}
+html.t-nt *{transition:none!important}
 /* ---------- 감각 요소: 인사말·배지·물병·액션플랜 카드·움직임 ---------- */
 .hello{display:flex;gap:10px;align-items:baseline;font-size:clamp(17px,1.6vw,21px);font-weight:700;letter-spacing:-.3px;line-height:1.5;margin:2px 0 12px;animation:rise .8s .1s both}
 .hello .spark{color:var(--a2);animation:twk 2.4s ease-in-out infinite;display:inline-block}
@@ -315,6 +322,8 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 
 @media (max-width:900px){
   .aura{filter:none;animation:none;opacity:.7;scale:1}
+  .bt .wv,.bt .wv2,.bt .bub,#dframe .fr-grad::before{animation:none!important}
+  body.hs .stage{visibility:hidden}
   .hello .spark,.bdg.hot i{animation:none}
   #detail{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   .viz{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 14px}.bt-info .bt-mini{justify-content:center}.bt svg{width:68px;height:108px}
@@ -640,10 +649,12 @@ function openDetail(i){
   });
   $('#dwrap').scrollTop=0;
   $('#close').focus({preventScroll:true});
+  setTimeout(()=>{ if(openIdx===i) document.body.classList.add('hs'); },520);
 }
 function closeDetail(){
   if(openIdx===null) return;
   const i=openIdx;
+  document.body.classList.remove('hs');
   const to=frames[i].querySelector('.fr-grad').getBoundingClientRect();
   const now=dframe.querySelector('.fr-grad').getBoundingClientRect();
   const k=to.width/now.width;
