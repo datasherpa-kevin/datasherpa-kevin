@@ -45,6 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:800;font-size:26px;letter-spacing:-1px;line-height:1}
 .logo img{width:40px;height:40px;border-radius:10px;display:block}
 .logo .dot{color:var(--teal)}
+.wm{background:linear-gradient(90deg,#7C3AED 0%,#C147C2 55%,#F0509E 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sample{font-size:11.5px;font-weight:600;padding:7px 12px;border-radius:99px;border:1px solid rgba(240,80,158,.55);color:#f9a8d4;background:rgba(240,80,158,.10);transition:margin .3s}
 body.open .sample{display:none}
 
@@ -126,6 +127,22 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 .tag.done{background:rgba(45,212,191,.16);color:var(--teal)}
 .tag.partial{background:rgba(251,191,36,.16);color:#FBBF24}
 .tag.todo{background:rgba(240,80,158,.16);color:#f9a8d4}
+
+.plan-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:12.5px;color:var(--soft)}
+.plan-top select{background:var(--surface);color:var(--text,#F7F5FC);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit}
+.plan-top .warn{color:#FBBF24;font-weight:700}
+.plan-top .err{color:#f9a8d4}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.st button{font:inherit;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--soft);cursor:pointer}
+.st button.on.done{background:rgba(45,212,191,.2);color:var(--teal);border-color:var(--teal)}
+.st button.on.partial{background:rgba(251,191,36,.2);color:#FBBF24;border-color:#FBBF24}
+.st button.on.todo{background:rgba(240,80,158,.2);color:#f9a8d4;border-color:#f9a8d4}
+.st input,.st select{font:inherit;font-size:12px;background:var(--surface);color:var(--text,#F7F5FC);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.st input{flex:1 1 160px;min-width:120px}
+.who{display:block;margin-top:3px;font-size:11.5px;color:var(--muted)}
+.n-tag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:rgba(167,139,250,.16);color:#c4b5fd;vertical-align:1px}
+.n-tag.long{background:rgba(251,191,36,.18);color:#FBBF24}
+.li-kpi{display:block;margin-top:3px;font-size:11.5px;color:var(--muted)}
 .plan-sum{margin-top:6px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 
 /* 차트 */
@@ -175,7 +192,7 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 
 <!-- 비밀번호 입력 (인트로) -->
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gtitle">
-  <div class="g-logo"><img src="logo-icon.png" alt="" width="52" height="52"><span>datasherpa<span class="dot">.</span></span></div>
+  <div class="g-logo"><img src="logo-icon.png" alt="" width="52" height="52"><span><span class="wm">datasherpa</span><span class="dot">.</span></span></div>
   <h1 id="gtitle">비밀번호를 입력해 주세요</h1>
   <p>숫자 4자리</p>
   <div class="pin" id="pin">
@@ -189,7 +206,7 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 </div>
 
 <header class="top" id="topbar" hidden>
-  <a class="logo" href="/" aria-label="데이터셰르파 홈"><img src="logo-icon.png" alt="" width="40" height="40"><span>datasherpa<span class="dot">.</span></span></a>
+  <a class="logo" href="/" aria-label="데이터셰르파 홈"><img src="logo-icon.png" alt="" width="40" height="40"><span><span class="wm">datasherpa</span><span class="dot">.</span></span></a>
   <span class="sample" id="sampleTag" hidden>예시 데이터</span>
 </header>
 
@@ -198,7 +215,7 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
     <div class="bg"></div>
     <div class="floor"></div>
     <div class="title">
-      <h1>어반그라운드 헤어 · 상왕십리점</h1>
+      <h1>어반그라운드 헤어 · 상왕십리역점</h1>
       <p>액자를 눌러 매출 분석과 액션플랜을 확인하세요</p>
     </div>
     <div class="scene"><div class="ring" id="ring"></div></div>
@@ -293,7 +310,7 @@ try{ if(sessionStorage.getItem('urban-ok')==='1'&&sessionStorage.getItem('urban-
 
 /* ---------------- 데이터 ---------------- */
 function build(data){
-  MONTHS=data.months; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{};
+  MONTHS=data.months; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null;
   const total=data.salon||(()=>{ const t={}; KEYS.forEach(k=>t[k]=MONTHS.map((_,i)=>data.designers.reduce((a,d)=>a+((d.series[k]||[])[i]||0),0))); return t; })();
   LIST=[{...SALON,series:total},...data.designers];
   $('#sampleTag').hidden=!SAMPLE;
@@ -515,18 +532,82 @@ function multiLine(id,series){
 const legend=L=>'<div class="legend">'+L.map(l=>`<span style="--c:${l.c}">${l.n}</span>`).join('')+'</div>';
 
 let CH={};
-function planCard(kind,items,month){
-  const cur=kind==='cur';
-  const done=items.filter(x=>x.status==='done').length;
-  const lis=items.length? items.map(x=>{
-    const st=x.status||'';
-    const mark=st==='done'?'✓':st==='partial'?'◐':'';
-    const tag=st==='done'?'<span class="tag done">완료</span>':st==='partial'?'<span class="tag partial">진행</span>':st==='todo'?'<span class="tag todo">미완료</span>':'';
-    return `<li><span class="chk ${st}">${cur?'':mark}</span><span class="li-t">${x.text}${tag}${x.result?`<span class="li-r">${x.result}</span>`:''}</span></li>`;
-  }).join('') : '<li><span class="li-t" style="color:var(--muted)">등록된 액션플랜이 없습니다.</span></li>';
-  const sum=cur?`<div class="plan-sum">이번 달 실행 항목 ${items.length}개</div>`:`<div class="plan-sum">${items.length}개 중 ${done}개 완료</div>`;
-  return `<div class="plan ${kind}"><h3>${cur?'이번달':'지난달'} 액션플랜 <span>${month?mLabel(month):''}</span></h3><ul>${lis}</ul>${sum}</div>`;
+
+/* ---------------- 액션플랜 (구글시트 연결) ---------------- */
+let PLANAPI=null, PROWS=null, PERR='';
+const WHO=['대표','지원','지유','해수','민경'];
+const STS={'완료':'done','진행중':'partial','미이행':'todo'};
+const CONTS=['','계속','방법 바꿔 계속','유지','보관'];
+const idAlias=id=>id==='mingyeong'?'minkyung':id;
+const mIdx=m=>{ const [y,mo]=m.split('-').map(Number); return y*12+mo-1; };
+const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const getWho=()=>{ try{return localStorage.getItem('urban-who')||'';}catch(e){return '';} };
+const setWho=v=>{ try{localStorage.setItem('urban-who',v);}catch(e){} };
+function planMonths(){
+  if(!PROWS||!PROWS.length) return {last:'',cur:''};
+  const ms=[...new Set(PROWS.map(r=>r['정한 달']).filter(Boolean))].sort();
+  return {cur:ms[ms.length-1],last:ms.length>1?ms[ms.length-2]:''};
 }
+async function planCall(params){
+  const u=new URL(PLANAPI.url); u.searchParams.set('key',PLANAPI.key);
+  Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  const r=await fetch(u.toString()); const j=await r.json();
+  if(!j.ok) throw new Error(j.error||'fail'); return j;
+}
+async function loadPlans(){
+  if(!PLANAPI||!PLANAPI.url){ PROWS=null; return; }
+  try{ const j=await planCall({action:'list'}); PROWS=j.rows; PERR=''; }
+  catch(e){ PROWS=PROWS||null; PERR='액션플랜 시트에 연결하지 못했습니다. 잠시 뒤 다시 열어 주세요.'; }
+  if(openIdx!==null) renderPanel(LIST[openIdx]);
+}
+function planLi(r,cur,pm){
+  const st=STS[r['상태']]||'';
+  const nth=mIdx(pm.cur)-mIdx(r['정한 달'])+1;
+  const nTag=nth>=2?`<span class="n-tag ${nth>=3?'long':''}">${nth}개월째${nth>=3?' · 정리할지 정해 주세요':''}</span>`:'';
+  const tag=st?`<span class="tag ${st}">${escH(r['상태'])}</span>`:'<span class="tag" style="background:rgba(255,255,255,.07);color:var(--muted)">점검 전</span>';
+  const mark=st==='done'?'✓':st==='partial'?'◐':'';
+  const btn=(s,c)=>`<button data-act="st" data-id="${escH(r.id)}" data-v="${s}" class="${c}${r['상태']===s?' on '+c:''}">${s}</button>`;
+  const showReason=r['상태']==='진행중'||r['상태']==='미이행';
+  const reason=showReason?`<input data-act="reason" data-id="${escH(r.id)}" maxlength="100" placeholder="한 줄 이유 (선택)" value="${escH(r['한 줄 이유'])}">`:'';
+  const cont=!cur?`<select data-act="cont" data-id="${escH(r.id)}" title="이어가기">${CONTS.map(c=>`<option value="${c}"${r['이어가기']===c?' selected':''}>${c||'이어가기 선택'}</option>`).join('')}</select>`:'';
+  const who=r['체크한 사람']?`<span class="who">${escH(r['체크한 사람'])} · ${escH(r['체크 시각'])}${r['한 줄 이유']&&!showReason?' · '+escH(r['한 줄 이유']):''}</span>`:'';
+  const kpi=r['확인지표']?`<span class="li-kpi">확인: ${escH(r['확인지표'])}</span>`:'';
+  return `<li><span class="chk ${st}">${mark}</span><span class="li-t">${escH(r['할 일'])}${tag}${nTag}${kpi}<span class="st">${btn('완료','done')}${btn('진행중','partial')}${btn('미이행','todo')}${reason}${cont}</span>${who}</span></li>`;
+}
+function planCards(d){
+  if(PROWS===null) return `<div class="plans">${[['last','지난달 액션플랜 (누적)'],['cur','이번달 액션플랜']].map(([k,t])=>`<div class="plan ${k}"><h3>${t}</h3><ul><li><span class="li-t" style="color:var(--muted)">${PERR||'액션플랜을 불러오는 중입니다.'}</span></li></ul></div>`).join('')}</div>`;
+  const pm=planMonths(), id=idAlias(d.id);
+  const mine=PROWS.filter(r=>r['대상']===id);
+  const curRows=mine.filter(r=>r['정한 달']===pm.cur);
+  const carry=mine.filter(r=>r['정한 달']<pm.cur&&r['상태']!=='완료'&&r['이어가기']!=='보관');
+  const lastAll=mine.filter(r=>r['정한 달']===pm.last&&!carry.includes(r));
+  const lastRows=[...carry,...lastAll].sort((a,b)=>a['정한 달'].localeCompare(b['정한 달']));
+  const open=carry.length+curRows.filter(r=>r['상태']!=='완료').length;
+  const over=id!=='salon'&&carry.length+curRows.length>3;
+  const ul=(rows,cur)=>rows.length?rows.map(r=>planLi(r,cur,pm)).join(''):'<li><span class="li-t" style="color:var(--muted)">등록된 항목이 없습니다.</span></li>';
+  const doneN=lastRows.filter(r=>r['상태']==='완료').length;
+  const who=getWho();
+  const top=`<div class="plan-top"><label>체크하는 사람 <select id="whoSel"><option value="">선택</option>${WHO.map(w=>`<option${w===who?' selected':''}>${w}</option>`).join('')}</select></label>${who?'':'<span class="warn">이름을 먼저 골라야 기록됩니다.</span>'}${over?`<span class="warn">이어온 ${carry.length}개 + 새 ${curRows.length}개로 ${carry.length+curRows.length}개입니다. 2~3개로 줄이는 것을 권합니다.</span>`:''}<span class="err" id="planMsg">${PERR}</span></div>`;
+  return top+`<div class="plans"><div class="plan last"><h3>지난달 액션플랜 (누적) <span>${pm.last?mLabel(pm.last):''}</span></h3><ul>${ul(lastRows,false)}</ul><div class="plan-sum">${lastRows.length}개 중 ${doneN}개 완료 · 완료가 아닌 항목은 다음 달에도 자동으로 이어집니다 (보관 선택 시 제외)</div></div><div class="plan cur"><h3>이번달 액션플랜 <span>${pm.cur?mLabel(pm.cur):''}</span></h3><ul>${ul(curRows,true)}</ul><div class="plan-sum">이번 달 ${curRows.length}개 · 안 끝난 항목 ${open}개</div></div></div>`;
+}
+async function planSave(id,patch){
+  const r=PROWS.find(x=>x.id===id); if(!r) return;
+  const who=getWho(); const msg=document.getElementById('planMsg');
+  if(!who){ if(msg) msg.textContent='먼저 위에서 체크하는 사람 이름을 골라 주세요.'; return; }
+  const nv={...r,...patch};
+  try{
+    const j=await planCall({action:'update',id,status:nv['상태'],reason:nv['한 줄 이유']||'',cont:nv['이어가기']||'',who});
+    Object.assign(r,patch,{'체크한 사람':who,'체크 시각':j.time}); PERR='';
+  }catch(e){ PERR='저장하지 못했습니다. 다시 시도해 주세요.'; }
+  if(openIdx!==null) renderPanel(LIST[openIdx]);
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('button[data-act="st"]'); if(b) planSave(b.dataset.id,{'상태':b.dataset.v}); });
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='whoSel'){ setWho(t.value); if(openIdx!==null) renderPanel(LIST[openIdx]); return; }
+  if(t.dataset&&t.dataset.act==='reason') planSave(t.dataset.id,{'한 줄 이유':t.value.trim()});
+  if(t.dataset&&t.dataset.act==='cont') planSave(t.dataset.id,{'이어가기':t.value});
+});
 function renderPanel(d){
   const panel=$('#dpanel');
   CW=Math.max(innerWidth<900?Math.max(640,MONTHS.length*34+120):300, Math.floor(panel.clientWidth-38)||760);
@@ -552,7 +633,7 @@ function renderPanel(d){
   const pl=PLANS[d.id]||{last:[],cur:[]};
   $('#dpanel').innerHTML=`
     <div class="cards">${cards}</div>
-    ${(pl.last||[]).length||(pl.cur||[]).length?`<div class="plans">${planCard('last',pl.last||[],PLANM.last)}${planCard('cur',pl.cur||[],PLANM.cur)}</div>`:''}
+    ${planCards(d)}
     <div class="charts">
       <div class="chart"><h3>시술매출<small>단위: 만원</small></h3><p>현장결제 + 선불회원권 차감 · 막대 위 숫자는 합계, 노란 점선은 기간 내 최대</p><div class="sx">${stacked('treat',T,lT)}</div>${legend(T)}<div class="tip" id="tip-treat"></div></div>
       ${D.hasPay?`<div class="chart"><h3>결제매출<small>단위: 만원</small></h3><p>현장결제 + 선불회원 판매 + 점판 · 막대 위 숫자는 합계, 노란 점선은 기간 내 최대</p><div class="sx">${stacked('pay',P,lP)}</div>${legend(P)}<div class="tip" id="tip-pay"></div></div>`:''}
@@ -589,7 +670,7 @@ function bindTips(){
 /* ---------------- 시작 (비밀번호 통과 후) ---------------- */
 let rzT;
 function start(data){
-  build(data); N=LIST.length; step=360/N;
+  build(data); loadPlans(); N=LIST.length; step=360/N;
   makeFrames(); layout();
   addEventListener('resize',()=>{ layout(); clearTimeout(rzT); rzT=setTimeout(()=>{ if(openIdx!==null) renderPanel(LIST[openIdx]); },200); });
   requestAnimationFrame(tick);
