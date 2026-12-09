@@ -83,9 +83,10 @@ body.open .sample{display:none}
   display:block;text-align:center;will-change:transform,opacity;outline:none;-webkit-tap-highlight-color:transparent}
 /* 볼드 그라데이션 액자 */
 .fr-box{display:block;position:relative}
-.fr-grad{display:block;padding:16px;border-radius:24px;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3),var(--a1));background-size:300% 300%;animation:flow 11s ease-in-out infinite alternate;
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.fr-grad{display:block;padding:16px;border-radius:24px;background:conic-gradient(from var(--ang),transparent 0deg,transparent 190deg,var(--a3) 275deg,var(--beam,#fff) 346deg,transparent 360deg),linear-gradient(135deg,var(--a1),var(--a2));animation:orbit var(--spd,7s) linear infinite;
   box-shadow:0 36px 70px -14px var(--s1),0 18px 40px -18px var(--s2),inset 0 0 0 1px rgba(255,255,255,.22)}
-@keyframes flow{0%{background-position:0% 40%}100%{background-position:100% 60%}}
+@keyframes orbit{to{--ang:360deg}}
 .aura{position:absolute;left:50%;top:50%;width:calc(150% + var(--k,.5)*50%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--ac,rgba(193,71,194,.5)) 0%,transparent 72%);filter:blur(14px);pointer-events:none;z-index:-1;animation:breathe 5.5s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:calc(.55*var(--am));scale:.94}50%{opacity:var(--am);scale:1.07}}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -400,11 +401,13 @@ const SALT = 'datasherpa-urban:';
 
 const $ = s => document.querySelector(s);
 let DAY=document.documentElement.dataset.theme==='day';
-const ACC={salon:['#7C3AED','#C147C2','#F0509E'],jiwon:['#2DD4BF','#38BDF8','#7C3AED'],jiyu:['#7C3AED','#A78BFA','#2DD4BF'],hyesu:['#F0509E','#FB7185','#FBBF24'],mingyeong:['#C147C2','#F0509E','#FBBF24']};
-const accOf=id=>ACC[id]||ACC.salon;
+/* 테두리·강조 색은 사람이 아니라 '실적 흐름'에 따라 정해집니다 */
+const MOODC={up:['#F0509E','#FF7AB6','#FFB020'],flat:['#7C3AED','#A78BFA','#C147C2'],down:['#2DD4BF','#38BDF8','#3B82F6']};
+const MOODS={up:{spd:'4.2s',beam:'#ffffff'},flat:{spd:'7.5s',beam:'rgba(255,255,255,.72)'},down:{spd:'12s',beam:'rgba(255,255,255,.42)'}};
 const hexRGB=h=>{ const n=parseInt(h.slice(1),16); return [n>>16,(n>>8)&255,n&255]; };
 const hexA=(h,a)=>{ const c=hexRGB(h); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; };
-function setAcc(el,id){ const a=accOf(id); el.style.setProperty('--a1',a[0]); el.style.setProperty('--a2',a[1]); el.style.setProperty('--a3',a[2]); el.style.setProperty('--s1',hexA(a[0],.6)); el.style.setProperty('--s2',hexA(a[2],.5)); }
+const auraCol=m=>m==='up'?'rgba(240,80,158,.62)':m==='down'?'rgba(45,212,191,.5)':'rgba(124,58,237,.5)';
+function setAcc(el,mood){ const a=MOODC[mood]||MOODC.flat, m=MOODS[mood]||MOODS.flat; el.style.setProperty('--a1',a[0]); el.style.setProperty('--a2',a[1]); el.style.setProperty('--a3',a[2]); el.style.setProperty('--s1',hexA(a[0],.6)); el.style.setProperty('--s2',hexA(a[2],.5)); el.style.setProperty('--spd',m.spd); el.style.setProperty('--beam',m.beam); }
 let FRM=[];
 const SALON = {id:'salon', name:'살롱 전체', title:'합계', img:'urban-salon.jpg'};
 let MONTHS=[], LIST=[], SAMPLE=true, PLANS={}, PLANM={last:'',cur:''}, LIFE={};
@@ -497,14 +500,20 @@ let dims={fw:240,fh:340,Rx:420,Rz:360,vh:800};
 function makeFrames(){
   ring.innerHTML=''; frames=[];
   const li=MONTHS.length-1, pi=li-1;
-  FRM=LIST.map(d=>{ const D=derived(d.series); return {cust:D.cust[li],treat:D.treat[li],prev:D.treat[pi]}; });
+  FRM=LIST.map(d=>{
+    const D=derived(d.series), ch=[];
+    const add=arr=>{ const v=[arr[li-3],arr[li-2],arr[li-1]].filter(x=>x>0), b=v.length?v.reduce((a,c)=>a+c,0)/v.length:0; if(b>0&&arr[li]>0) ch.push((arr[li]-b)/b); };
+    add(D.treat); if(D.pay) add(D.pay); add(D.cust);
+    const comp=ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:0;   // 시술·결제·고객 수를 '직전 3개월 평균'과 비교한 평균
+    return {cust:D.cust[li],treat:D.treat[li],comp,mood:comp>.02?'up':comp<-.02?'down':'flat'};
+  });
   const maxT=Math.max(1,...FRM.slice(1).map(x=>x.treat));
-  FRM.forEach((x,i)=>{ x.k=i===0?1:Math.min(1,x.treat/maxT); const ch=x.prev?(x.treat-x.prev)/x.prev:0; x.mood=ch>.02?'up':ch<-.02?'down':'flat'; });
+  FRM.forEach((x,i)=>{ x.k=i===0?1:Math.min(1,x.treat/maxT); });
   LIST.forEach((d,i)=>{
     const b=document.createElement('button'), x=FRM[i];
     b.className='frame'; b.type='button'; b.setAttribute('aria-label',d.name+' '+d.title+' 분석 보기');
-    setAcc(b,d.id);
-    const ac=x.mood==='up'?'rgba(240,80,158,.62)':x.mood==='down'?'rgba(45,212,191,.5)':hexA(accOf(d.id)[0],.55);
+    setAcc(b,x.mood);
+    const ac=auraCol(x.mood);
     b.innerHTML=`<span class="fr-box"><span class="aura" style="--k:${x.k.toFixed(2)};--ac:${ac};animation-delay:-${(i*1.3).toFixed(1)}s"></span><span class="fr-grad"><span class="fr-mat"><img src="${d.img}" alt="${d.name} 사진" draggable="false"></span></span></span><span class="fr-cap"><b>${d.name}</b><i>${d.title}</i></span>`;
     b.addEventListener('click',()=>{ if(moved) return; choose(i); });
     ring.appendChild(b); frames.push(b);
@@ -527,30 +536,36 @@ let snapT; function snapSoon(){ clearTimeout(snapT); snapT=setTimeout(snap,140);
 function turn(dir){ lastInput=performance.now(); auto+=-dir*step; snapSoon(); }
 function choose(i){ lastInput=performance.now(); const t=scrollRot()+auto; auto+=norm(-i*step-t); pending=i; }
 
-/* 배경 빛 입자: 입자 수 = 앞에 있는 프레임의 이번 달 고객 수 */
+/* 배경 빛 입자: 입자 수 = 앞 프레임의 이번 달 고객 수, 프레임 주변에 모여 천천히 돕니다 */
 const fxc=$('#fx'), fxx=fxc.getContext('2d');
-let FXP=[], FXW=0, FXH=0, FXC=[124,58,237], FXI=-1;
+let FXP=[], FXW=0, FXH=0, FXC=[167,139,250], FXI=-1;
 function fxSize(){ const r=stage.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,1.5); FXW=r.width||innerWidth; FXH=r.height||innerHeight; fxc.width=Math.round(FXW*d); fxc.height=Math.round(FXH*d); fxx.setTransform(d,0,0,d,0,0); }
-function fxNew(){ return {x:Math.random()*FXW,y:Math.random()*FXH,r:.7+Math.random()*1.8,vy:-(.05+Math.random()*.2),vx:(Math.random()-.5)*.1,ph:Math.random()*6.28,sp:.5+Math.random()*1.4,a:0,die:false}; }
+function fxNew(){ return {x:Math.random()*FXW,y:Math.random()*FXH,th:Math.random()*6.283,sp:(Math.random()<.5?-1:1)*(.0012+Math.random()*.0035),rho:Math.random(),r:1.1+Math.random()*2.3,ph:Math.random()*6.28,tw:.5+Math.random()*1.4,a:0,die:false}; }
 function fxFrame(now,fi){
   if(openIdx!==null||!FRM[fi]) return;
   if(fi!==FXI){ FXI=fi; $('#fxnote').innerHTML='빛 입자 하나는 '+mLabel(MONTHS[MONTHS.length-1])+'에 찾아온 고객 한 분입니다 · 지금 <b>'+fmt(FRM[fi].cust)+'</b>분'; }
-  const tc=hexRGB(accOf(LIST[fi].id)[1]); for(let k=0;k<3;k++) FXC[k]+=(tc[k]-FXC[k])*.04;
+  const tc=hexRGB(MOODC[FRM[fi].mood][1]); for(let k=0;k<3;k++) FXC[k]+=(tc[k]-FXC[k])*.04;
   const tgt=Math.min(340,Math.round(FRM[fi].cust*(FXW<700?.6:1)));
   let alive=0; FXP.forEach(p=>{ if(!p.die) alive++; });
   for(let k=0;k<3;k++){
     if(alive<tgt){ FXP.push(fxNew()); alive++; }
     else if(alive>tgt){ for(let j=FXP.length-1;j>=0;j--){ if(!FXP[j].die){ FXP[j].die=true; alive--; break; } } }
   }
+  const fr=frames[fi].querySelector('.fr-grad').getBoundingClientRect(), sr=stage.getBoundingClientRect();
+  const cx=fr.left-sr.left+fr.width/2, cy=fr.top-sr.top+fr.height/2, hw=fr.width/2, hh=fr.height/2;
+  const sg=v=>v<0?-1:1, spread=Math.max(40,Math.min(hw,hh)*.75);
   fxx.clearRect(0,0,FXW,FXH);
-  const m=DAY?.72:1, col=FXC.map(v=>Math.round(v*m)).join(','), t=now/1000, amax=DAY?.7:.9;
+  const m=DAY?.72:1, col=FXC.map(v=>Math.round(v*m)).join(','), t=now/1000, amax=DAY?.8:.95;
   for(let i=FXP.length-1;i>=0;i--){
     const p=FXP[i];
-    if(!reduce){ p.y+=p.vy; p.x+=p.vx+Math.sin(t*.4+p.ph)*.05; if(p.y<-8){ p.y=FXH+8; p.x=Math.random()*FXW; } }
-    p.a+=p.die?-.025:.02; if(p.a>1) p.a=1;
+    if(!reduce) p.th+=p.sp;
+    const c=Math.cos(p.th), sn=Math.sin(p.th), ext=14+p.rho*spread;
+    const tx=cx+(hw+ext)*sg(c)*Math.sqrt(Math.abs(c)), ty=cy+(hh+ext)*sg(sn)*Math.sqrt(Math.abs(sn))+(reduce?0:Math.sin(t*.7+p.ph)*5);
+    if(p.die){ p.x+=(p.x-cx)*.012; p.y+=(p.y-cy)*.012; p.a-=.02; }
+    else { p.x+=(tx-p.x)*.055; p.y+=(ty-p.y)*.055; p.a+=.02; if(p.a>1) p.a=1; }
     if(p.die&&p.a<=0){ FXP.splice(i,1); continue; }
-    const tw=reduce?.8:(.5+.5*Math.sin(t*p.sp+p.ph)), al=p.a*(.25+.75*tw)*amax;
-    fxx.fillStyle='rgba('+col+','+(al*.16).toFixed(3)+')'; fxx.beginPath(); fxx.arc(p.x,p.y,p.r*3.2,0,6.283); fxx.fill();
+    const tw=reduce?.85:(.5+.5*Math.sin(t*p.tw+p.ph)), al=p.a*(.4+.6*tw)*amax;
+    fxx.fillStyle='rgba('+col+','+(al*.2).toFixed(3)+')'; fxx.beginPath(); fxx.arc(p.x,p.y,p.r*3.6,0,6.283); fxx.fill();
     fxx.fillStyle='rgba('+col+','+al.toFixed(3)+')'; fxx.beginPath(); fxx.arc(p.x,p.y,p.r,0,6.283); fxx.fill();
   }
 }
@@ -595,7 +610,7 @@ function openDetail(i){
   const d=LIST[i]; openIdx=i;
   const from=frames[i].querySelector('.fr-grad').getBoundingClientRect();
   $('#dimg').src=d.img; $('#dimg').alt=d.name+' 사진';
-  setAcc(dframe,d.id); { const x=FRM[i]; $('#daura').style.setProperty('--k',x.k.toFixed(2)); $('#daura').style.setProperty('--ac',x.mood==='up'?'rgba(240,80,158,.62)':x.mood==='down'?'rgba(45,212,191,.5)':hexA(accOf(d.id)[0],.55)); }
+  setAcc(dframe,FRM[i].mood); { const x=FRM[i]; $('#daura').style.setProperty('--k',x.k.toFixed(2)); $('#daura').style.setProperty('--ac',auraCol(x.mood)); }
   $('#dname').textContent=d.name; $('#dtitle').textContent=d.title==='합계'?'전체 합계':d.title;
   document.documentElement.style.overflow='hidden';
   document.body.classList.add('open');
@@ -827,7 +842,7 @@ function insights(d,D,rec){
   const who=d.id==='salon'?'우리 살롱':(d.title==='부원장'?d.name+' 부원장님':d.name+' 님');
   const isMax=a=>{ const v=a[l]; return v>0&&v>=Math.max(...a); };
   const perRec=isMax(D.per), newRec=isMax(g('newC')), preRec=isMax(g('prepaidSale')), refRec=isMax(g('referralC')), retRec=isMax(g('returnC'));
-  const t=D.treat, up=t[p]>0?(t[l]-t[p])/t[p]*100:0;
+  const t=D.treat, a3=[t[l-3],t[l-2],t[l-1]].filter(x=>x>0), b3=a3.length?a3.reduce((x,y)=>x+y,0)/a3.length:0, up=b3>0?(t[l]-b3)/b3*100:0;
   const streak=l>=3&&t[l]>t[p]&&t[p]>t[l-2]&&t[l-2]>t[l-3]&&t[l-3]>0;
   const B=[];
   if(rec.T) B.push(['시술매출 최고 기록',1]);
@@ -849,7 +864,7 @@ function insights(d,D,rec){
   else if(perRec) text=mm+'은 손님 한 분당 시술금액이 가장 높았던 달이에요';
   else if(refRec) text=mm+'은 소개로 오신 손님이 가장 많았던 달이에요';
   else if(streak) text=mm+'까지 시술매출이 3개월 연속 늘었어요';
-  else if(up>=3) text=mm+'은 시술매출이 전월보다 '+fmt1(up)+'% 늘어난 달이에요';
+  else if(up>=3) text=mm+'은 시술매출이 최근 3개월 평균보다 '+fmt1(up)+'% 늘어난 달이에요';
   else if(up<=-3&&g('returnC')[l]>0) text=mm+'은 숨 고르는 달이었어요. 그래도 재방문 손님 '+fmt(g('returnC')[l])+'분이 다시 찾아 주셨어요';
   else if(g('returnC')[l]>0) text=mm+'은 재방문 손님 '+fmt(g('returnC')[l])+'분이 다시 찾아 주신 달이에요';
   else text=mm+'도 한 걸음씩 쌓아 가고 있어요';
@@ -883,7 +898,7 @@ function countUp(root){
 function renderPanel(d,anim){
   const panel=$('#dpanel');
   anim=!!anim&&!reduce;
-  panel.classList.toggle('anim',anim); setAcc(panel,d.id);
+  panel.classList.toggle('anim',anim); setAcc(panel,(FRM[LIST.indexOf(d)]||{}).mood);
   CW=Math.max(innerWidth<900?Math.max(640,MONTHS.length*34+120):300, Math.floor(panel.clientWidth-38)||760);
   const s=d.series, D=derived(s), n=MONTHS.length, last=n-1, prev=n-2;
   const g=k=>MONTHS.map((_,i)=>(s[k]||[])[i]||0);
@@ -922,7 +937,7 @@ function renderPanel(d,anim){
       <div class="chart"><h3>시술매출 명단가<small>단위: 만원</small></h3><p>시술매출 ÷ 고객 수 · 고객 1명이 한 달 동안 시술에 쓴 평균 금액 · 고객 구분별과 합계</p>${sxw('per')}${legend('per',L)}<div class="tip" id="tip-per"></div></div>
       ${LP?`<div class="chart"><h3>결제매출 명단가<small>단위: 만원</small></h3><p>결제매출 ÷ 고객 수 · 선불 판매와 점판을 포함한 고객 1명당 평균 결제 금액 · 고객 구분별과 합계</p>${sxw('pper')}${legend('pper',LP)}<div class="tip" id="tip-pper"></div></div>`:''}
     </div>
-    <p class="note">${SAMPLE?'※ 화면의 숫자와 액션플랜은 확인용 예시이며 실제 내용이 아닙니다.<br>':'※ 2025년 1월~2026년 11월 매출 집계 기준이며, 최대치는 이 기간 안에서의 최대입니다. 디자이너 입사 전 달은 비워 둡니다.<br>'}시술매출 명단가 = 시술매출 ÷ 고객 수(중복 제외), 결제매출 명단가 = 결제매출 ÷ 결제 자료의 고객 수. 구분별 명단가는 구분별 매출 ÷ 구분별 고객 수입니다. 선불 사용 비중 = 선불회원권 차감 ÷ 시술매출입니다.</p>`;
+    <p class="note">${SAMPLE?'※ 화면의 숫자와 액션플랜은 확인용 예시이며 실제 내용이 아닙니다.<br>':'※ 2025년 1월~2026년 11월 매출 집계 기준이며, 최대치는 이 기간 안에서의 최대입니다. 디자이너 입사 전 달은 비워 둡니다.<br>'}시술매출 명단가 = 시술매출 ÷ 고객 수(중복 제외), 결제매출 명단가 = 결제매출 ÷ 결제 자료의 고객 수. 구분별 명단가는 구분별 매출 ÷ 구분별 고객 수입니다. 선불 사용 비중 = 선불회원권 차감 ÷ 시술매출입니다. 프레임 테두리 색은 시술매출·결제매출·고객 수를 직전 3개월 평균과 비교한 결과입니다(평균 +2% 초과 상승, -2% 미만 하강).</p>`;
   panel.insertAdjacentHTML('beforeend',`<div class="rep-wrap"><button class="rep-btn" data-rep="${idAlias(d.id)}" data-name="${escH(d.name)}">상세 분석 보기</button></div>`);
   dframe.classList.remove('rec'); void dframe.offsetWidth;
   if(anim){ countUp(panel); if(rec.T||rec.P||rec.C) dframe.classList.add('rec'); }
