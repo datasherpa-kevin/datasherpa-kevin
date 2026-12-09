@@ -83,10 +83,13 @@ body.open .sample{display:none}
   display:block;text-align:center;will-change:transform,opacity;outline:none;-webkit-tap-highlight-color:transparent}
 /* 볼드 그라데이션 액자 */
 .fr-box{display:block;position:relative}
-@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-.fr-grad{display:block;padding:16px;border-radius:24px;background:conic-gradient(from var(--ang),transparent 0deg,transparent 190deg,var(--a3) 275deg,var(--beam,#fff) 346deg,transparent 360deg),linear-gradient(135deg,var(--a1),var(--a2));animation:orbit var(--spd,7s) linear infinite;
+.fr-grad{display:block;position:relative;overflow:hidden;padding:16px;border-radius:24px;background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-backface-visibility:hidden;backface-visibility:hidden;
   box-shadow:0 36px 70px -14px var(--s1),0 18px 40px -18px var(--s2),inset 0 0 0 1px rgba(255,255,255,.22)}
-@keyframes orbit{to{--ang:360deg}}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.fr-grad::before{content:"";position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;background:conic-gradient(transparent 0deg,transparent 190deg,var(--a3) 275deg,var(--beam,#fff) 346deg,transparent 360deg);transform:translate(-50%,-50%) rotate(0deg);animation:spin var(--spd,7s) linear infinite;will-change:transform;pointer-events:none}
+.fr-mat{position:relative;z-index:1}
+.frame{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+body.open .stage *,body.open .stage *::before{animation-play-state:paused!important}
 .aura{position:absolute;left:50%;top:50%;width:calc(150% + var(--k,.5)*50%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--ac,rgba(193,71,194,.5)) 0%,transparent 72%);filter:blur(14px);pointer-events:none;z-index:-1;animation:breathe 5.5s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:calc(.55*var(--am));scale:.94}50%{opacity:var(--am);scale:1.07}}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -228,8 +231,8 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 .bdg.hot i{animation:twk 1.9s ease-in-out infinite}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes twk{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.2)}}
-.twk{animation:twk 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.card.rec::after,#dframe.rec .fr-grad::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.42) 48%,transparent 66%);transform:translateX(-130%);animation:sheen 1.7s .6s ease-out 1 forwards}
+.twk{transform-box:fill-box;transform-origin:center}
+.card.rec::after,#dframe.rec .fr-grad::after{z-index:2;content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.42) 48%,transparent 66%);transform:translateX(-130%);animation:sheen 1.7s .6s ease-out 1 forwards}
 #dframe .fr-grad{position:relative;overflow:hidden}
 @keyframes sheen{to{transform:translateX(130%)}}
 .card.recb{border-color:var(--gold)}
@@ -293,7 +296,6 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 .anim .seg{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*38ms)}
 @keyframes grow{from{transform:scaleY(0)}}
 .anim .lab,.anim .tot,.anim .twk,.anim .col circle{animation-name:fadein;animation-duration:.6s;animation-delay:.55s;animation-fill-mode:both}
-.anim .twk{animation-name:fadein,twk;animation-duration:.6s,1.8s;animation-delay:.55s,1.2s;animation-iteration-count:1,infinite}
 @keyframes fadein{from{opacity:0}}
 .anim .ln{stroke-dasharray:1;animation:draw 1.3s ease-out both}
 .anim .dot{animation:fadein .5s 1s both}
@@ -309,9 +311,12 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 :root[data-theme=day] .rep-btn{box-shadow:0 8px 22px rgba(193,71,194,.25)}
 .chart p,.note,.legend-hint{font-weight:300}
 @media (max-width:1180px){.pboard{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.fr-grad,.aura,.hello .spark,.bdg.hot i,.twk,.bt .wv,.bt .wv2,.bt .bub,.card.rec::after,#dframe.rec .fr-grad::after{animation:none!important}.anim .seg,.anim .lab,.anim .tot,.anim .ln,.anim .dot,.anim .bt .water,.hello,.badges{animation:none!important}.anim .ln{stroke-dasharray:none}}
+@media (prefers-reduced-motion:reduce){.fr-grad::before,.aura,.hello .spark,.bdg.hot i,.twk,.bt .wv,.bt .wv2,.bt .bub,.card.rec::after,#dframe.rec .fr-grad::after{animation:none!important}.anim .seg,.anim .lab,.anim .tot,.anim .ln,.anim .dot,.anim .bt .water,.hello,.badges{animation:none!important}.anim .ln{stroke-dasharray:none}}
 
 @media (max-width:900px){
+  .aura{filter:none;animation:none;opacity:.7;scale:1}
+  .hello .spark,.bdg.hot i{animation:none}
+  #detail{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
   .viz{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 14px}.bt-info .bt-mini{justify-content:center}.bt svg{width:68px;height:108px}
   .tr{gap:8px}body.open .tr{margin-right:52px}
   .top{padding:calc(12px + env(safe-area-inset-top)) 16px 0}
@@ -539,13 +544,13 @@ function choose(i){ lastInput=performance.now(); const t=scrollRot()+auto; auto+
 /* 배경 빛 입자: 입자 수 = 앞 프레임의 이번 달 고객 수, 프레임 주변에 모여 천천히 돕니다 */
 const fxc=$('#fx'), fxx=fxc.getContext('2d');
 let FXP=[], FXW=0, FXH=0, FXC=[167,139,250], FXI=-1;
-function fxSize(){ const r=stage.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,1.5); FXW=r.width||innerWidth; FXH=r.height||innerHeight; fxc.width=Math.round(FXW*d); fxc.height=Math.round(FXH*d); fxx.setTransform(d,0,0,d,0,0); }
+function fxSize(){ const r=stage.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,(r.width||innerWidth)<700?1:1.5); FXW=r.width||innerWidth; FXH=r.height||innerHeight; fxc.width=Math.round(FXW*d); fxc.height=Math.round(FXH*d); fxx.setTransform(d,0,0,d,0,0); }
 function fxNew(){ return {x:Math.random()*FXW,y:Math.random()*FXH,th:Math.random()*6.283,sp:(Math.random()<.5?-1:1)*(.0012+Math.random()*.0035),rho:Math.random(),r:1.1+Math.random()*2.3,ph:Math.random()*6.28,tw:.5+Math.random()*1.4,a:0,die:false}; }
 function fxFrame(now,fi){
   if(openIdx!==null||!FRM[fi]) return;
   if(fi!==FXI){ FXI=fi; $('#fxnote').innerHTML='빛 입자 하나는 '+mLabel(MONTHS[MONTHS.length-1])+'에 찾아온 고객 한 분입니다 · 지금 <b>'+fmt(FRM[fi].cust)+'</b>분'; }
   const tc=hexRGB(MOODC[FRM[fi].mood][1]); for(let k=0;k<3;k++) FXC[k]+=(tc[k]-FXC[k])*.04;
-  const tgt=Math.min(340,Math.round(FRM[fi].cust*(FXW<700?.6:1)));
+  const tgt=Math.min(340,Math.round(FRM[fi].cust*(FXW<700?.45:1)));
   let alive=0; FXP.forEach(p=>{ if(!p.die) alive++; });
   for(let k=0;k<3;k++){
     if(alive<tgt){ FXP.push(fxNew()); alive++; }
@@ -565,13 +570,15 @@ function fxFrame(now,fi){
     else { p.x+=(tx-p.x)*.055; p.y+=(ty-p.y)*.055; p.a+=.02; if(p.a>1) p.a=1; }
     if(p.die&&p.a<=0){ FXP.splice(i,1); continue; }
     const tw=reduce?.85:(.5+.5*Math.sin(t*p.tw+p.ph)), al=p.a*(.4+.6*tw)*amax;
-    fxx.fillStyle='rgba('+col+','+(al*.2).toFixed(3)+')'; fxx.beginPath(); fxx.arc(p.x,p.y,p.r*3.6,0,6.283); fxx.fill();
+    if(FXW>=700){ fxx.fillStyle='rgba('+col+','+(al*.2).toFixed(3)+')'; fxx.beginPath(); fxx.arc(p.x,p.y,p.r*3.6,0,6.283); fxx.fill(); }
     fxx.fillStyle='rgba('+col+','+al.toFixed(3)+')'; fxx.beginPath(); fxx.arc(p.x,p.y,p.r,0,6.283); fxx.fill();
   }
 }
+const isMob=()=>innerWidth<900;
 function tick(now){
-  if(!reduce&&!dragging&&openIdx===null&&pending===null&&scrollY<4&&now-lastInput>3500) auto-=.07;
-  const target=scrollRot()+auto;
+  if(openIdx!==null){ requestAnimationFrame(tick); return; }
+  if(!reduce&&!dragging&&pending===null&&scrollY<4&&now-lastInput>3500) auto-=.07;
+  const target=scrollRot()+auto, mob=isMob();
   cur+=(target-cur)*.11;
   const fi=frontIndex(cur);
   for(let i=0;i<N;i++){
@@ -579,12 +586,17 @@ function tick(now){
     const x=s*dims.Rx, z=(c-1)*dims.Rz, y=(1-c)*-dims.vh*.045;
     const tilt=Math.max(-38,Math.min(38,norm(i*step+cur)*.55));
     const depth=(c+1)/2, el=frames[i];
-    el.style.transform=`translate3d(${x}px,${y}px,${z}px) rotateY(${tilt}deg)`;
-    el.style.opacity=(.3+.7*Math.pow(depth,.8)).toFixed(3);
-    el.style.zIndex=Math.round(depth*100);
-    el.style.filter=`brightness(${(DAY?.82+.18*depth:.55+.45*depth).toFixed(2)})`;
-    el.querySelector('.fr-cap').style.opacity=c>.86?1:0;
-    el.tabIndex=i===fi?0:-1;
+    const tr=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${tilt.toFixed(2)}deg)`;
+    if(el._t!==tr){ el.style.transform=tr; el._t=tr; }
+    const op=(.3+.7*Math.pow(depth,.8)).toFixed(2);
+    if(el._o!==op){ el.style.opacity=op; el._o=op; }
+    const zi=Math.round(depth*100);
+    if(el._z!==zi){ el.style.zIndex=zi; el._z=zi; }
+    if(!mob){ const fl=`brightness(${(DAY?.82+.18*depth:.55+.45*depth).toFixed(2)})`; if(el._f!==fl){ el.style.filter=fl; el._f=fl; } }
+    else if(el._f!==''){ el.style.filter=''; el._f=''; }
+    const cap=c>.86?1:0, ce=el._c||(el._c=el.querySelector('.fr-cap'));
+    if(el._cv!==cap){ ce.style.opacity=cap; el._cv=cap; }
+    const ti=i===fi?0:-1; if(el.tabIndex!==ti) el.tabIndex=ti;
   }
   fxFrame(now,fi);
   if(pending!==null&&Math.abs(target-cur)<.6){ const i=pending; pending=null; openDetail(i); }
