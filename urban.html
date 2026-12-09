@@ -128,6 +128,20 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 .tag.partial{background:rgba(251,191,36,.16);color:#FBBF24}
 .tag.todo{background:rgba(240,80,158,.16);color:#f9a8d4}
 
+.rep-wrap{margin:22px 0 6px;display:flex;justify-content:center}
+.rep-btn{font:inherit;font-weight:800;font-size:15px;letter-spacing:-.2px;color:#fff;border:0;border-radius:99px;padding:14px 30px;cursor:pointer;background:var(--grad);box-shadow:0 8px 28px rgba(193,71,194,.35)}
+.rep-btn:active{transform:scale(.98)}
+#repv{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#repv.on{display:flex}
+#repv header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface2)}
+#repv header b{font-size:15px;font-weight:800;letter-spacing:-.2px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#repv header .wm2{font-weight:800;font-size:14px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#repv header button{font:inherit;font-weight:700;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:7px 16px;cursor:pointer}
+#repv .body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 40px;text-align:center}
+#repv canvas{display:block;margin:0 auto 14px;max-width:100%;height:auto;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.45);pointer-events:none}
+#repv .msg{color:var(--soft);padding:60px 16px;font-size:14px}
+#repv .rep-note{color:var(--muted);font-size:11.5px;margin:4px 0 0}
+@media print{body>*{display:none!important}}
 .plan-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:12.5px;color:var(--soft)}
 .plan-top select{background:var(--surface);color:var(--text,#F7F5FC);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit}
 .plan-top .warn{color:#FBBF24;font-weight:700}
@@ -595,7 +609,7 @@ function planLi(r,cur,pm){
   const showReason=r['상태']==='진행중'||r['상태']==='미이행';
   const reason=showReason?`<input data-act="reason" data-id="${escH(r.id)}" maxlength="100" placeholder="한 줄 이유 (선택)" value="${escH(r['한 줄 이유'])}">`:'';
   const cont=!cur?`<select data-act="cont" data-id="${escH(r.id)}" title="이어가기">${CONTS.map(c=>`<option value="${c}"${r['이어가기']===c?' selected':''}>${c||'이어가기 선택'}</option>`).join('')}</select>`:'';
-  const who=r['체크한 사람']?`<span class="who">${escH(r['체크한 사람'])} · ${escH(r['체크 시각'])}${r['한 줄 이유']&&!showReason?' · '+escH(r['한 줄 이유']):''}</span>`:'';
+  const who=r['체크 시각']?`<span class="who">${escH(r['체크 시각'])}${r['한 줄 이유']&&!showReason?' · '+escH(r['한 줄 이유']):''}</span>`:'';
   const kpi=r['확인지표']?`<span class="li-kpi">확인: ${escH(r['확인지표'])}</span>`:'';
   return `<li><span class="chk ${st}">${mark}</span><span class="li-t">${escH(r['할 일'])}${tag}${nTag}${kpi}<span class="st">${btn('완료','done')}${btn('진행중','partial')}${btn('미이행','todo')}${reason}${cont}</span>${who}</span></li>`;
 }
@@ -611,25 +625,21 @@ function planCards(d){
   const over=id!=='salon'&&carry.length+curRows.length>3;
   const ul=(rows,cur)=>rows.length?rows.map(r=>planLi(r,cur,pm)).join(''):'<li><span class="li-t" style="color:var(--muted)">등록된 항목이 없습니다.</span></li>';
   const doneN=lastRows.filter(r=>r['상태']==='완료').length;
-  const who=getWho();
-  const top=`<div class="plan-top"><label>체크하는 사람 <select id="whoSel"><option value="">선택</option>${WHO.map(w=>`<option${w===who?' selected':''}>${w}</option>`).join('')}</select></label>${who?'':'<span class="warn">이름을 먼저 골라야 기록됩니다.</span>'}${over?`<span class="warn">이어온 ${carry.length}개 + 새 ${curRows.length}개로 ${carry.length+curRows.length}개입니다. 2~3개로 줄이는 것을 권합니다.</span>`:''}<span class="err" id="planMsg">${PERR}</span></div>`;
+  const top=`<div class="plan-top">${over?`<span class="warn">이어온 ${carry.length}개 + 새 ${curRows.length}개로 ${carry.length+curRows.length}개입니다. 2~3개로 줄이는 것을 권합니다.</span>`:''}<span class="err" id="planMsg">${PERR}</span></div>`;
   return top+`<div class="plans"><div class="plan last"><h3>지난달 액션플랜 (누적) <span>${pm.last?mLabel(pm.last):''}</span></h3><ul>${ul(lastRows,false)}</ul><div class="plan-sum">${lastRows.length}개 중 ${doneN}개 완료 · 완료가 아닌 항목은 다음 달에도 자동으로 이어집니다 (보관 선택 시 제외)</div></div><div class="plan cur"><h3>이번달 액션플랜 <span>${pm.cur?mLabel(pm.cur):''}</span></h3><ul>${ul(curRows,true)}</ul><div class="plan-sum">이번 달 ${curRows.length}개 · 안 끝난 항목 ${open}개</div></div></div>`;
 }
 async function planSave(id,patch){
   const r=PROWS.find(x=>x.id===id); if(!r) return;
-  const who=getWho(); const msg=document.getElementById('planMsg');
-  if(!who){ if(msg) msg.textContent='먼저 위에서 체크하는 사람 이름을 골라 주세요.'; return; }
   const nv={...r,...patch};
   try{
-    const j=await planCall({action:'update',id,status:nv['상태'],reason:nv['한 줄 이유']||'',cont:nv['이어가기']||'',who});
-    Object.assign(r,patch,{'체크한 사람':who,'체크 시각':j.time}); PERR='';
+    const j=await planCall({action:'update',id,status:nv['상태'],reason:nv['한 줄 이유']||'',cont:nv['이어가기']||'',who:''});
+    Object.assign(r,patch,{'체크한 사람':'','체크 시각':j.time}); PERR='';
   }catch(e){ PERR='저장하지 못했습니다. 다시 시도해 주세요.'; }
   if(openIdx!==null) renderPanel(LIST[openIdx]);
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-act="st"]'); if(b) planSave(b.dataset.id,{'상태':b.dataset.v}); });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='whoSel'){ setWho(t.value); if(openIdx!==null) renderPanel(LIST[openIdx]); return; }
   if(t.dataset&&t.dataset.act==='reason') planSave(t.dataset.id,{'한 줄 이유':t.value.trim()});
   if(t.dataset&&t.dataset.act==='cont') planSave(t.dataset.id,{'이어가기':t.value});
 });
@@ -670,6 +680,7 @@ function renderPanel(d){
       ${LP?`<div class="chart"><h3>결제매출 명단가<small>단위: 만원</small></h3><p>결제매출 ÷ 고객 수 · 선불 판매와 점판을 포함한 고객 1명당 평균 결제 금액 · 고객 구분별과 합계</p>${sxw('pper')}${legend('pper',LP)}<div class="tip" id="tip-pper"></div></div>`:''}
     </div>
     <p class="note">${SAMPLE?'※ 화면의 숫자와 액션플랜은 확인용 예시이며 실제 내용이 아닙니다.<br>':'※ 2025년 1월~2026년 11월 매출 집계 기준이며, 최대치는 이 기간 안에서의 최대입니다. 디자이너 입사 전 달은 비워 둡니다.<br>'}시술매출 명단가 = 시술매출 ÷ 고객 수(중복 제외), 결제매출 명단가 = 결제매출 ÷ 결제 자료의 고객 수. 구분별 명단가는 구분별 매출 ÷ 구분별 고객 수입니다.</p>`;
+  $('#dpanel').insertAdjacentHTML('beforeend',`<div class="rep-wrap"><button class="rep-btn" data-rep="${idAlias(d.id)}" data-name="${escH(d.name)}">상세 분석 보기</button></div>`);
   bindTips();
   scrollEnd(); requestAnimationFrame(scrollEnd); setTimeout(scrollEnd,350);
 }
@@ -709,6 +720,61 @@ function toggleSeries(sp){
 }
 document.addEventListener('click',e=>{ const s=e.target.closest('.legend span[data-n]'); if(s) toggleSeries(s); });
 document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.legend span[data-n]')){ e.preventDefault(); toggleSeries(e.target); } });
+
+/* ---------------- 상세 분석 (암호화 PDF 보기) ---------------- */
+let PDFJS=null, repDoc=null, repTok=0;
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+async function decryptBytes(buf,pin){
+  const u=new Uint8Array(buf), salt=u.slice(0,16), iv=u.slice(16,28), ct=u.slice(28);
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
+}
+function repClose(){
+  repTok++;
+  const v=document.getElementById('repv'); if(!v) return;
+  v.classList.remove('on'); v.querySelector('.body').innerHTML='';
+  if(repDoc){ try{repDoc.destroy();}catch(e){} repDoc=null; }
+  document.body.style.overflow='';
+}
+async function repOpen(id,name){
+  let v=document.getElementById('repv');
+  if(!v){
+    v=document.createElement('div'); v.id='repv';
+    v.innerHTML='<header><span class="wm2">datasherpa.</span><b></b><button type="button" data-repclose>닫기</button></header><div class="body"></div>';
+    v.addEventListener('contextmenu',e=>e.preventDefault());
+    v.addEventListener('dragstart',e=>e.preventDefault());
+    document.body.appendChild(v);
+  }
+  const body=v.querySelector('.body'); v.querySelector('b').textContent=name+' · 상세 분석';
+  body.innerHTML='<div class="msg">불러오는 중입니다…</div>'; v.classList.add('on'); document.body.style.overflow='hidden';
+  const tok=++repTok;
+  try{
+    if(!PDFJS){ await loadScript('pdf.min.js'); PDFJS=window.pdfjsLib; PDFJS.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'; }
+    const r=await fetch('urban-report-'+id+'.enc',{cache:'no-store'}); if(!r.ok) throw new Error('nofile');
+    const bytes=await decryptBytes(await r.arrayBuffer(),PINV);
+    if(tok!==repTok) return;
+    const doc=await PDFJS.getDocument({data:bytes}).promise; repDoc=doc;
+    body.innerHTML='';
+    const cw=Math.min(body.clientWidth-24,900), dpr=Math.min(window.devicePixelRatio||1,2.5);
+    for(let i=1;i<=doc.numPages;i++){
+      if(tok!==repTok) return;
+      const pg=await doc.getPage(i), vp0=pg.getViewport({scale:1}), sc=cw/vp0.width, vp=pg.getViewport({scale:sc*dpr});
+      const cv=document.createElement('canvas'); cv.width=Math.floor(vp.width); cv.height=Math.floor(vp.height); cv.style.width=Math.floor(cw)+'px';
+      cv.addEventListener('contextmenu',e=>e.preventDefault());
+      body.appendChild(cv);
+      await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    }
+    const n=document.createElement('p'); n.className='rep-note'; n.textContent='이 화면은 저장·다운로드를 지원하지 않습니다.'; body.appendChild(n);
+  }catch(e){
+    if(tok===repTok) body.innerHTML='<div class="msg">상세 분석을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>';
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-rep]'); if(b){ repOpen(b.dataset.rep,b.dataset.name); return; }
+  if(e.target.closest('[data-repclose]')) repClose();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') repClose(); });
 
 /* ---------------- 시작 (비밀번호 통과 후) ---------------- */
 let rzT;
