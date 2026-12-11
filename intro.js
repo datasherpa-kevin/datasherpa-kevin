@@ -6,13 +6,13 @@
   var MINT='#2DD4BF';
   var st=document.createElement('style');
   st.textContent=
-  '#dsi{position:fixed;inset:0;z-index:2147483000;background:#0E0B1F;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transition:opacity .7s ease;font-family:"Noto Sans KR","Inter",sans-serif;word-break:keep-all}'+
+  '#dsi{position:fixed;inset:0;z-index:2147483000;background:#0E0B1F;overflow:hidden;touch-action:manipulation;transition:opacity .7s ease;font-family:"Noto Sans KR","Inter",sans-serif;word-break:keep-all}'+
   '#dsi.out{opacity:0;pointer-events:none}'+
-  '#dsi .trk{height:480vh;position:relative}'+
-  '#dsi .stg{position:sticky;top:0;height:100vh;height:100dvh;width:100%;overflow:hidden}'+
+  '#dsi .trk{height:100%;position:relative}'+
+  '#dsi .stg{position:absolute;top:0;left:0;height:100%;width:100%;overflow:hidden}'+
   '#dsi canvas{position:absolute;inset:0;width:100%;height:100%;display:block}'+
   '#dsi .sk{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:3;border:1px solid rgba(167,139,250,.4);background:rgba(14,11,31,.7);color:#C9C3E6;font:500 13px "Noto Sans KR",sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer}'+
-  '#dsi .sh{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;color:rgba(201,195,230,.8);font:600 10px "Inter",sans-serif;letter-spacing:.2em;transition:opacity .3s}'+
+  '#dsi .sh{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;color:rgba(201,195,230,.8);font:600 10px "Inter",sans-serif;letter-spacing:0;transition:opacity .3s}'+
   '#dsi .sh i{display:block;width:1px;height:30px;margin:0 auto 8px;background:'+MINT+';opacity:.8}'+
   '#dsi .cp{position:absolute;left:0;right:0;top:15%;text-align:center;color:#C9C3E6;font:500 13px "Noto Sans KR",sans-serif;opacity:0;letter-spacing:-.01em}'+
   '#dsi .sg{position:absolute;left:0;right:0;top:18%;text-align:center;color:#F7F5FC;font:800 clamp(21px,6.4vw,34px)/1.5 "Noto Sans KR",sans-serif;letter-spacing:-.02em;opacity:0;text-shadow:0 2px 14px rgba(0,0,0,.6);padding:0 24px}'+
@@ -24,13 +24,13 @@
   var ov=document.createElement('div'); ov.id='dsi';
   ov.innerHTML='<button class="sk" type="button">건너뛰기</button><div class="trk"><div class="stg"><canvas></canvas>'+
    '<div class="cp"></div><div class="sg">수많은 노이즈 속에서<br>당신의 성장을 위한<br>시그널을 찾아드립니다</div><div class="lg">datasherpa.</div>'+
-   '<button class="en" type="button">들어가기</button><div class="sh"><i></i>SCROLL</div></div></div>';
+   '<button class="en" type="button">들어가기</button><div class="sh"><i></i>화면을 누르면 끝으로 이동</div></div></div>';
   de.appendChild(ov);
   de.style.overflow='hidden';
 
   var cv=ov.querySelector('canvas'),cx=cv.getContext('2d');
   var cp=ov.querySelector('.cp'),sg=ov.querySelector('.sg'),lg=ov.querySelector('.lg'),en=ov.querySelector('.en'),sh=ov.querySelector('.sh');
-  var W=0,H=0,dpr=1,N=0,pts=[],last=-1,raf=0;
+  var W=0,H=0,dpr=1,N=0,pts=[],last=-1,raf=0,DUR=8000,t0=0,P=0,done=false;
 
   function rnd(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
   function curve(t){ // 성장 곡선
@@ -39,7 +39,7 @@
   }
   function setup(){
     dpr=Math.min(window.devicePixelRatio||1,2);
-    W=ov.clientWidth; H=window.innerHeight;
+    W=ov.clientWidth; H=ov.clientHeight;
     cv.width=W*dpr; cv.height=H*dpr;
     N=W<700?230:420;
     var r=rnd(7); pts=[];
@@ -55,9 +55,8 @@
 
   function draw(){
     raf=0;
-    var max=ov.scrollHeight-ov.clientHeight; if(max<=0)return;
-    var p=cl(ov.scrollTop/max);
-    if(Math.abs(p-last)<.0004)return; last=p;
+    var p=P;
+    if(Math.abs(p-last)<.0004&&p<1)return; last=p;
     var mix=ease(seg(p,.04,.5));           // 점이 곡선으로 모임
     var line=ease(seg(p,.42,.66));         // 곡선이 그려짐
     var dotA=ease(seg(p,.56,.7));          // 끝 점(시그널)
@@ -104,9 +103,18 @@
     if(bA>.6)en.classList.add('on');else en.classList.remove('on');
     sh.style.opacity=cl(1-p/.06)*(p>.9?0:1);
   }
-  function onScroll(){ if(!raf)raf=requestAnimationFrame(draw); }
-  ov.addEventListener('scroll',onScroll,{passive:true});
-  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(setup,150);});
+  function frame(now){
+    if(done)return;
+    if(!t0)t0=now;
+    P=cl((now-t0)/DUR);
+    draw();
+    if(P<1)requestAnimationFrame(frame);else done=true;
+  }
+  function finish(){ if(done&&P>=1)return; done=true; P=1; last=-1; draw(); }
+  ov.addEventListener('click',function(e){ if(e.target===ov.querySelector('.sk')||e.target===en)return; finish(); });
+  ov.addEventListener('wheel',finish,{passive:true});
+  ov.addEventListener('touchmove',finish,{passive:true});
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){setup();},150);});
 
   function close(){
     try{sessionStorage.setItem(KEY,'1');}catch(e){}
@@ -118,4 +126,5 @@
   ov.querySelector('.sk').addEventListener('click',close);
   en.addEventListener('click',close);
   setup();
+  requestAnimationFrame(frame);
 })();
