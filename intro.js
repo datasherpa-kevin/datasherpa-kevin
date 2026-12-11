@@ -1,5 +1,8 @@
 /* DataSherpa intro — scroll-driven (움직임은 스크롤할 때만) */
 (function(){
+  try{var f=document.createElement('script');f.src='programs-finder.js?v=1';f.defer=true;(document.head||document.documentElement).appendChild(f);}catch(e){}
+})();
+(function(){
   var KEY='ds-intro-seen';
   try{ if(sessionStorage.getItem(KEY)==='1') return; }catch(e){}
   var de=document.documentElement;
