@@ -1075,7 +1075,13 @@ let rzT;
 function start(data){
   build(data); loadPlans(); N=LIST.length; step=360/N;
   makeFrames(); layout();
-  addEventListener('resize',()=>{ layout(); fxSize(); clearTimeout(rzT); rzT=setTimeout(()=>{ if(openIdx!==null) renderPanel(LIST[openIdx]); },200); });
+  let lastW=innerWidth;
+  addEventListener('resize',()=>{
+    /* 안드로이드 키보드가 올라오면 높이만 바뀐다: 가로 폭이 그대로면 다시 그리지 않음(입력 칸 포커스 유지) */
+    if(innerWidth===lastW) return;
+    lastW=innerWidth; layout(); fxSize(); clearTimeout(rzT);
+    rzT=setTimeout(()=>{ const ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; if(openIdx!==null) renderPanel(LIST[openIdx]); },200);
+  });
   requestAnimationFrame(tick);
 }
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
