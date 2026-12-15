@@ -410,6 +410,21 @@ body.on.open .fxnote{opacity:0}
 .act-list button span{font-size:12px;line-height:1.5;color:var(--soft)}
 .act-list button:hover{border-color:var(--gold)}
 @media(max-width:620px){.act-grid{grid-template-columns:1fr}}
+
+.tytag{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.5}
+.tytag i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tytag b{font-weight:800;font-size:13.5px}
+.tytag span{color:var(--soft)}
+.tymap{margin:6px 0 18px;padding:14px 14px 12px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.tymap h3{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.3px}
+.tymap>p{margin:0 0 8px;font-size:12px;line-height:1.55;color:var(--soft)}
+.tymap svg{width:100%;height:auto;display:block;cursor:default}
+.tymap g[data-actgo]{cursor:pointer}
+.tylg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:10px;font-size:11.5px;line-height:1.45}
+.tylg div{display:flex;gap:7px;align-items:flex-start}
+.tylg i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:4px}
+.tylg b{font-weight:800}.tylg span{color:var(--muted)}
+@media(max-width:620px){.tylg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -482,6 +497,7 @@ function build(data){
   MONTHS=data.months; EST=new Set(data.est||[]); ESTI=data.estInfo||null; LI=MONTHS.length-1; while(LI>0&&EST.has(MONTHS[LI])) LI--; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null; ACTS=data.actions||(data.sample!==false?SAMPLE_ACTS:{});
   const total=data.salon||(()=>{ const t={}; KEYS.forEach(k=>t[k]=MONTHS.map((_,i)=>data.designers.reduce((a,d)=>a+((d.series[k]||[])[i]||0),0))); return t; })();
   LIST=[{...SALON,series:total},...data.designers];
+  if(SAMPLE) LIST.forEach(x=>{ if(!x.type&&SAMPLE_TYPES[x.id]) x.type=SAMPLE_TYPES[x.id]; });
   $('#sampleTag').hidden=!SAMPLE;
 }
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -892,6 +908,33 @@ function pcard(r,cur,pm,idx,tot){
   return `<article class="pc ${st} ${cls}${JUSTDONE===r.id?' pop':''}"><div class="pt">${head}</div><div class="ti">${escH(r['할 일'])}</div>${kpi}${st==='done'?'<div class="stamp">DONE</div>':''}<div class="st">${btn('완료','done')}${btn('진행중','partial')}${btn('미이행','todo')}${reason}${cont}</div>${wb}${who}<div class="bar"><i style="width:${prog}%"></i></div></article>`;
 }
 
+const TYPES={'앞장형':{c:'#F0509E',d:'먼저 나서서 이끌고 결단이 빠름',m:'객단가 · 신규 고객 수'},'분위기형':{c:'#FBBF24',d:'손님과 금방 친해지고 분위기를 띄움',m:'소개율 · 입소문'},'단골형':{c:'#2DD4BF',d:'손님 곁을 오래 지키고 꾸준히 챙김',m:'재방문율'},'꼼꼼형':{c:'#A78BFA',d:'정확하게 확인하고 근거로 설명함',m:'기록 · 제안 정확도'}};
+const tyCol=d=>(TYPES[d.type]||{}).c||'#9AA0B4';
+const typeTag=d=>{ const t=TYPES[d.type]; if(!t) return ''; return `<div class="tytag"><i style="background:${t.c}"></i><b>${d.type}</b><span>${t.d} · 보는 숫자: ${t.m}</span></div>`; };
+function typeMap(d){
+  if(d.id!=='salon') return '';
+  const a=Math.max(0,LI-2), n=LI-a+1;
+  const pts=LIST.filter(x=>x.id!=='salon'&&!x.nodata).map(x=>{ const av=k=>((x.series[k]||[]).slice(a,LI+1).reduce((p,c)=>p+(c||0),0))/n; return {d:x,nx:av('newC'),rx:av('returnC')}; }).filter(p=>p.nx+p.rx>0);
+  if(pts.length<2) return '';
+  const W=640,H=400,L=52,R=20,T=20,B=44, ex=v=>Math.ceil(v*1.15/20)*20||20;
+  const mx=ex(Math.max(...pts.map(p=>p.nx))), my=ex(Math.max(...pts.map(p=>p.rx)));
+  const X=v=>L+v/mx*(W-L-R), Y=v=>H-B-v/my*(H-T-B);
+  const ax=pts.reduce((p,c)=>p+c.nx,0)/pts.length, ay=pts.reduce((p,c)=>p+c.rx,0)/pts.length;
+  let g=`<line x1="${X(ax)}" y1="${T}" x2="${X(ax)}" y2="${H-B}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/><line x1="${L}" y1="${Y(ay)}" x2="${W-R}" y2="${Y(ay)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>`;
+  g+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="currentColor" stroke-opacity=".4"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="currentColor" stroke-opacity=".4"/>`;
+  const fs='style="font-size:11px;fill:var(--muted)"';
+  for(let i=0;i<=4;i++){ const vx=mx/4*i, vy=my/4*i; g+=`<text x="${X(vx)}" y="${H-B+16}" text-anchor="middle" ${fs}>${Math.round(vx)}</text><text x="${L-8}" y="${Y(vy)+4}" text-anchor="end" ${fs}>${Math.round(vy)}</text>`; }
+  g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" ${fs}>신규 고객 수 (월 평균, 명) →</text><text transform="translate(13 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" ${fs}>재방 고객 수 (월 평균, 명) →</text>`;
+  g+=`<text x="${W-R-4}" y="${T+12}" text-anchor="end" ${fs}>신규·재방 모두 많음</text><text x="${L+6}" y="${T+12}" ${fs}>재방(단골) 중심</text><text x="${W-R-4}" y="${H-B-8}" text-anchor="end" ${fs}>신규 중심</text>`;
+  pts.forEach(p=>{ p.x=X(p.nx); p.y=Y(p.rx); });
+  for(let it=0;it<60;it++) for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){ const a=pts[i],b=pts[j]; let dx=b.x-a.x, dy=b.y-a.y, dd=Math.hypot(dx,dy); if(dd<50){ if(dd<.01){dx=1;dy=0;dd=1;} const m=(50-dd)/2; a.x-=dx/dd*m; a.y-=dy/dd*m; b.x+=dx/dd*m; b.y+=dy/dd*m; } }
+  pts.forEach((p,i)=>{ const cx=Math.min(W-R-24,Math.max(L+24,p.x)), cy=Math.min(H-B-30,Math.max(T+24,p.y)), r=21, col=tyCol(p.d);
+    g+=`<g data-actgo="${p.d.id}"><title>${escH(p.d.name)}${p.d.type?' · '+p.d.type:''} · 신규 ${p.nx.toFixed(1)}명 · 재방 ${p.rx.toFixed(1)}명</title><clipPath id="tmc${i}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${r+3}" fill="${col}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#1b1730"/><image href="${escH(p.d.img)}" x="${cx-r*1.3}" y="${cy-r*1.05}" width="${r*2.6}" height="${r*2.6*1.55}" preserveAspectRatio="xMidYMin slice" clip-path="url(#tmc${i})"/><text x="${cx}" y="${cy+r+16}" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink)">${escH(p.d.name)}</text></g>`; });
+  const lg=Object.entries(TYPES).map(([k,t])=>`<div><i style="background:${t.c}"></i><div><b>${k}</b> <span>${t.d}</span></div></div>`).join('');
+  return `<section class="tymap"><h3>영업 지도<small style="font-size:11.5px;font-weight:600;color:var(--muted);margin-left:8px">${mLabel(MONTHS[a])}~${mLabel(MONTHS[LI])} 3개월 평균${SAMPLE?' · 가상의 예시':''}</small></h3><p>가로는 새 손님, 세로는 다시 오신 손님입니다. 겹치는 캐릭터는 살짝 떨어뜨려 그렸습니다. 점선은 지점 평균이고, 테두리 색은 영업성향입니다. 캐릭터를 누르면 그 디자이너 화면으로 이동합니다.</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="신규 고객 수와 재방 고객 수로 본 디자이너 영업 지도">${g}</svg><div class="tylg">${lg}</div></section>`;
+}
+const SAMPLE_TYPES={seoyeon:'단골형',doyoon:'앞장형',haeun:'분위기형',jiho:'꼼꼼형',minseo:'앞장형'};
+
 let ACTS={};
 const NUM=['①','②','③','④','⑤'];
 function actionCards(d){
@@ -911,15 +954,15 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-actgo]');
 
 const SAMPLE_ACTS={
  salon:[
-  {t:'지난 3개월 평균을 내년 기준선으로 삼고 매달 견줍니다',w:'최근 3개월 월평균 시술매출이 기준선이 됩니다. (예시 문구)',k:'원장님 · 매월 첫 주 · 월 시술매출 ÷ 기준선'},
-  {t:'첫 방문 손님께 다음 방문 시기를 그 자리에서 정해 드립니다',w:'신규 손님이 단골로 이어지는지가 다음 달 매출을 좌우합니다. (예시 문구)',k:'디자이너 각자 · 시술 끝날 때 · 신규 안착(90일) 비율'},
-  {t:'골든타임 손님께 주 단위로 연락합니다',w:'평소 오시던 주기를 넘긴 손님이 지금 가장 많이 놓치는 매출입니다. (예시 문구)',k:'디자이너 각자 · 매주 월요일 · 골든타임 회수율'},
-  {t:'선불 판매가 사용보다 많을 때 소진 안내를 챙깁니다',w:'쌓인 선불이 제때 쓰이도록 안내합니다. (예시 문구)',k:'원장님 · 매월 말 · 월 선불 판매 ÷ 월 선불 차감'}],
- seoyeon:[{t:'골든타임 손님 붙잡기',w:'매주 월요일',k:'골든타임 손님이 다시 오신 비율을 매월 봅니다'},{t:'지금처럼 다음 방문 시기를 함께 정해 흐름을 지킵니다',w:'상시',k:'제때 오신 비율 (같은 손님 구성의 살롱 기대값과 비교)'}],
- doyoon:[{t:'골든타임 손님 붙잡기',w:'매주 월요일',k:'골든타임 손님이 다시 오신 비율을 매월 봅니다'},{t:'남성 회원님의 재방문 안내를 먼저 챙깁니다',w:'시술 끝날 때',k:'남성 회원님 제때 오신 비율'}],
- haeun:[{t:'골든타임 손님 붙잡기',w:'매주 월요일',k:'골든타임 손님이 다시 오신 비율을 매월 봅니다'},{t:'신규 손님께 다음 방문 시기를 그 자리에서 정합니다',w:'첫 방문 시술 끝날 때',k:'신규 안착(90일) 비율'}],
- jiho:[{t:'골든타임 손님 붙잡기',w:'매주 월요일',k:'골든타임 손님이 다시 오신 비율을 매월 봅니다'},{t:'여성 회원님의 재방문 안내를 먼저 챙깁니다',w:'시술 끝날 때',k:'여성 회원님 제때 오신 비율'}],
- minseo:[{t:'골든타임 손님 붙잡기',w:'매주 월요일',k:'골든타임 손님이 다시 오신 비율을 매월 봅니다'},{t:'지금처럼 다음 방문 시기를 함께 정해 흐름을 지킵니다',w:'상시',k:'제때 오신 비율'}]};
+  {t:'지난 3개월 평균을 내년 기준선으로 삼고 매달 견줍니다',w:'기준선이 있어야 이번 달이 잘한 달인지 바로 알 수 있습니다. (예시 문구)',k:'원장님 · 매월 첫 주 · 월 시술매출 ÷ 기준선'},
+  {t:'신규 손님이 90일 안에 다시 오시는지 점검합니다',w:'첫 방문이 단골로 이어져야 다음 달 매출이 안정됩니다. (예시 문구)',k:'원장님과 디자이너 · 매월 둘째 주 · 신규 안착(90일) 비율'},
+  {t:'클리닉 비중이 줄지 않았는지 상담 순서를 확인합니다',w:'시술 구성이 바뀌면 단가가 함께 움직입니다. (예시 문구)',k:'원장님과 디자이너 · 다음 달 첫 회의 · 시술별 건 비율'},
+  {t:'팀 전체 선불 소진 현황을 월말에 살핍니다',w:'선불이 쌓이기만 하면 이후 시술매출이 줄어듭니다. (예시 문구)',k:'원장님 · 매월 말 · 월 선불 판매 ÷ 월 선불 차감'}],
+ seoyeon:[{t:'단골 중 3개월 넘게 안 오신 분께 안부 문자를 보냅니다',w:'매월 첫 주',k:'3개월 이상 안 오신 단골 수'},{t:'신입 디자이너와 주 1회 상담 요령을 맞춰 봅니다',w:'매주 수요일',k:'팀 신규 안착 비율'}],
+ doyoon:[{t:'남성 회원님이 다음 방문 시기를 정해 두고 가시도록 안내합니다',w:'시술 끝날 때',k:'남성 회원님 제때 방문 비율'},{t:'클리닉을 처음 받는 손님께 효과 설명을 한 장짜리로 드립니다',w:'상담할 때',k:'클리닉 추가 비율'}],
+ haeun:[{t:'첫 방문 손님께 다음 방문 시기를 그 자리에서 정합니다',w:'첫 방문 시술 끝날 때',k:'신규 안착(90일) 비율'},{t:'소개로 오신 손님께 감사 인사를 남깁니다',w:'방문 다음 날',k:'소개 고객 재방문 비율'}],
+ jiho:[{t:'커트만 받는 손님께 다음에 같이 받으면 좋은 시술 한 가지를 안내합니다',w:'상담할 때',k:'3만 원 미만 방문 비중'},{t:'선불 잔액이 남은 회원님께 사용 시기를 함께 정합니다',w:'매월 말',k:'선불 사용 비중'}],
+ minseo:[{t:'평소 주기를 넘긴 손님께 주 단위로 연락합니다',w:'매주 월요일',k:'골든타임 회수율'},{t:'빈 시간대 예약을 단골께 먼저 안내합니다',w:'매주 금요일',k:'평일 오전 예약 비율'}]};
 
 function planCards(d){ return '';
   if(PROWS===null) return `<div class="pboard"><div><div class="psec">액션플랜</div><div class="pempty">${PERR||'액션플랜을 불러오는 중입니다.'}</div></div></div>`;
@@ -1061,8 +1104,9 @@ function renderPanel(d,anim){
   if(LP){ CHD.pper={kind:'line',all:LP}; CH.pper={series:LP,unit:'만',total:false,dec:1}; }
 
   panel.innerHTML=`
-    ${ins.greet}${ins.badges}
+    ${ins.greet}${ins.badges}${typeTag(d)}
     <div class="cards">${cards}</div>${estbar}
+    ${typeMap(d)}
     ${actionCards(d)}
     ${bottle(d,D)}
     ${planCards(d)}
