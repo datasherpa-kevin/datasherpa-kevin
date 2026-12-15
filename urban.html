@@ -355,6 +355,13 @@ html.t-nt *{transition:none!important}
 .estbar em{font-style:normal;font-weight:700;font-size:12px;margin-left:3px}
 .estbar em.up{color:#F0509E}.estbar em.down{color:#2DD4BF}
 .estbar small{flex-basis:100%;color:var(--muted);font-size:11.5px;line-height:1.5}
+
+/* 연말 전신 이미지: 액자 없이 투명 배경 전신 */
+.frame.cut .fr-grad,.d-frame.cut .fr-grad{background:none!important;padding:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important}
+.frame.cut .fr-grad::before,.frame.cut .fr-grad::after,.d-frame.cut .fr-grad::before,.d-frame.cut .fr-grad::after{display:none!important}
+.frame.cut .fr-mat,.d-frame.cut .fr-mat{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;aspect-ratio:4/5;position:relative}
+.frame.cut .aura{width:100%!important;height:100%;aspect-ratio:auto!important;filter:none!important;opacity:.85}
+.frame.cut .fr-mat img,.d-frame.cut .fr-mat img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
 </style>
 </head>
 <body>
@@ -492,12 +499,13 @@ try{ if(sessionStorage.getItem('urban-ok')==='1'&&sessionStorage.getItem('urban-
 /* 연말 한정 이미지: 2027-01-01(한국시간)부터 자동으로 원래 이미지로 돌아갑니다 */
 const XMAS_UNTIL=new Date('2027-01-01T00:00:00+09:00');
 const XMAS_ON=()=>new Date()<XMAS_UNTIL;
-const XMAS_IMG={jiwon:'urban-xmas-jiwon.jpg',jiyu:'urban-xmas-jiyu.jpg',hyesu:'urban-xmas-hyesu.jpg',mingyeong:'urban-xmas-mingyeong.jpg',minkyung:'urban-xmas-mingyeong.jpg'};
+const XMAS_IMG={jiwon:'urban-xmas-jiwon.webp',jiyu:'urban-xmas-jiyu.webp',hyesu:'urban-xmas-hyesu.webp',mingyeong:'urban-xmas-mingyeong.webp',minkyung:'urban-xmas-mingyeong.webp'};
 function build(data){
-  if(XMAS_ON()) (data.designers||[]).forEach(d=>{ if(XMAS_IMG[d.id]) d.img=XMAS_IMG[d.id]; });
+  if(XMAS_ON()) (data.designers||[]).forEach(d=>{ if(XMAS_IMG[d.id]){ d.img=XMAS_IMG[d.id]; d.cut=true; } });
   MONTHS=data.months; EST=new Set(data.est||[]); ESTI=data.estInfo||null; LI=MONTHS.length-1; while(LI>0&&EST.has(MONTHS[LI])) LI--; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null;
   const total=data.salon||(()=>{ const t={}; KEYS.forEach(k=>t[k]=MONTHS.map((_,i)=>data.designers.reduce((a,d)=>a+((d.series[k]||[])[i]||0),0))); return t; })();
   LIST=[{...SALON,series:total},...data.designers];
+  if(XMAS_ON()) LIST[0]={...LIST[0],img:'urban-xmas-salon.webp',cut:true,title:'점장'};
   $('#sampleTag').hidden=!SAMPLE;
 }
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -538,7 +546,7 @@ function makeFrames(){
   FRM.forEach((x,i)=>{ x.k=i===0?1:Math.min(1,x.treat/maxT); });
   LIST.forEach((d,i)=>{
     const b=document.createElement('button'), x=FRM[i];
-    b.className='frame'; b.type='button'; b.setAttribute('aria-label',d.name+' '+d.title+' 분석 보기');
+    b.className='frame'+(d.cut?' cut':''); b.type='button'; b.setAttribute('aria-label',d.name+' '+d.title+' 분석 보기');
     setAcc(b,x.mood);
     const ac=auraCol(x.mood);
     b.innerHTML=`<span class="fr-box"><span class="aura" style="--k:${x.k.toFixed(2)};--ac:${ac};animation-delay:-${(i*1.3).toFixed(1)}s"></span><span class="fr-grad"><span class="fr-mat"><img src="${d.img}" alt="${d.name} 사진" draggable="false"></span></span></span><span class="fr-cap"><b>${d.name}</b><i>${d.title}</i></span>`;
@@ -643,7 +651,7 @@ const det=$('#detail'), dframe=$('#dframe');
 function openDetail(i){
   const d=LIST[i]; openIdx=i;
   const from=frames[i].querySelector('.fr-grad').getBoundingClientRect();
-  $('#dimg').src=d.img; $('#dimg').alt=d.name+' 사진';
+  dframe.classList.toggle('cut',!!d.cut); $('#dimg').src=d.img; $('#dimg').alt=d.name+' 사진';
   setAcc(dframe,FRM[i].mood); { const x=FRM[i]; $('#daura').style.setProperty('--k',x.k.toFixed(2)); $('#daura').style.setProperty('--ac',auraCol(x.mood)); }
   $('#dname').textContent=d.name; $('#dtitle').textContent=d.title==='합계'?'전체 합계':d.title;
   document.documentElement.style.overflow='hidden';
