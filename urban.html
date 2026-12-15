@@ -347,6 +347,13 @@ html.t-nt *{transition:none!important}
   #gate .g-logo{font-size:28px}#gate .g-logo img{width:44px;height:44px}
 }
 @media (prefers-reduced-motion:reduce){.hint .bar{animation:none}.d-panel{transition:none}.pin.err input{animation:none}}
+
+.estbar{margin:2px 0 14px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);background:rgba(255,255,255,.04);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px}
+.estbar b{font-weight:800;color:var(--gold)}
+.estbar strong{font-weight:800}
+.estbar em{font-style:normal;font-weight:700;font-size:12px;margin-left:3px}
+.estbar em.up{color:#F0509E}.estbar em.down{color:#2DD4BF}
+.estbar small{flex-basis:100%;color:var(--muted);font-size:11.5px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -424,7 +431,7 @@ const auraCol=m=>m==='up'?'rgba(240,80,158,.62)':m==='down'?'rgba(45,212,191,.5)
 function setAcc(el,mood){ const a=MOODC[mood]||MOODC.flat, m=MOODS[mood]||MOODS.flat; el.style.setProperty('--a1',a[0]); el.style.setProperty('--a2',a[1]); el.style.setProperty('--a3',a[2]); el.style.setProperty('--s1',hexA(a[0],.6)); el.style.setProperty('--s2',hexA(a[2],.5)); el.style.setProperty('--spd',m.spd); el.style.setProperty('--beam',m.beam); }
 let FRM=[];
 const SALON = {id:'salon', name:'살롱 전체', title:'합계', img:'urban-salon.jpg'};
-let MONTHS=[], LIST=[], SAMPLE=true, PLANS={}, PLANM={last:'',cur:''}, LIFE={};
+let EST=new Set(), LI=0, ESTI=null, MONTHS=[], LIST=[], SAMPLE=true, PLANS={}, PLANM={last:'',cur:''}, LIFE={};
 const SEG=[ {k:'newC',r:'revNew',n:'신규',c:'#2DD4BF'},{k:'returnC',r:'revReturn',n:'재방',c:'#A78BFA'},{k:'replaceC',r:'revReplace',n:'대체',c:'#FBBF24'},{k:'referralC',r:'revReferral',n:'소개',c:'#F0509E'} ];
 const KEYS=['onsite','prepaidUse','prepaidSale','retail',...SEG.map(s=>s.k),...SEG.map(s=>s.r)];
 
@@ -482,7 +489,7 @@ try{ if(sessionStorage.getItem('urban-ok')==='1'&&sessionStorage.getItem('urban-
 
 /* ---------------- 데이터 ---------------- */
 function build(data){
-  MONTHS=data.months; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null;
+  MONTHS=data.months; EST=new Set(data.est||[]); ESTI=data.estInfo||null; LI=MONTHS.length-1; while(LI>0&&EST.has(MONTHS[LI])) LI--; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null;
   const total=data.salon||(()=>{ const t={}; KEYS.forEach(k=>t[k]=MONTHS.map((_,i)=>data.designers.reduce((a,d)=>a+((d.series[k]||[])[i]||0),0))); return t; })();
   LIST=[{...SALON,series:total},...data.designers];
   $('#sampleTag').hidden=!SAMPLE;
@@ -513,7 +520,7 @@ let dims={fw:240,fh:340,Rx:420,Rz:360,vh:800};
 
 function makeFrames(){
   ring.innerHTML=''; frames=[];
-  const li=MONTHS.length-1, pi=li-1;
+  const li=LI, pi=li-1;
   FRM=LIST.map(d=>{
     const D=derived(d.series), ch=[];
     const add=arr=>{ const v=[arr[li-3],arr[li-2],arr[li-1]].filter(x=>x>0), b=v.length?v.reduce((a,c)=>a+c,0)/v.length:0; if(b>0&&arr[li]>0) ch.push((arr[li]-b)/b); };
@@ -557,7 +564,7 @@ function fxSize(){ const r=stage.getBoundingClientRect(), d=Math.min(devicePixel
 function fxNew(){ return {x:Math.random()*FXW,y:Math.random()*FXH,th:Math.random()*6.283,sp:(Math.random()<.5?-1:1)*(.0012+Math.random()*.0035),rho:Math.random(),r:1.1+Math.random()*2.3,ph:Math.random()*6.28,tw:.5+Math.random()*1.4,a:0,die:false}; }
 function fxFrame(now,fi){
   if(openIdx!==null||!FRM[fi]) return;
-  if(fi!==FXI){ FXI=fi; $('#fxnote').innerHTML='빛 입자 하나는 '+mLabel(MONTHS[MONTHS.length-1])+'에 찾아온 고객 한 분입니다 · 지금 <b>'+fmt(FRM[fi].cust)+'</b>분'; }
+  if(fi!==FXI){ FXI=fi; $('#fxnote').innerHTML='빛 입자 하나는 '+mLabel(MONTHS[LI])+'에 찾아온 고객 한 분입니다 · 지금 <b>'+fmt(FRM[fi].cust)+'</b>분'; }
   const tc=hexRGB(MOODC[FRM[fi].mood][1]); for(let k=0;k<3;k++) FXC[k]+=(tc[k]-FXC[k])*.04;
   const tgt=Math.min(340,Math.round(FRM[fi].cust*(FXW<700?.45:1)));
   let alive=0; FXP.forEach(p=>{ if(!p.die) alive++; });
@@ -689,7 +696,7 @@ function axes(min,max,n,W){
 }
 function xlabels(W,R){
   const bw=(W-M.l-R)/MONTHS.length;
-  return '<g class="axis">'+MONTHS.map((m,i)=>`<text x="${M.l+bw*i+bw/2}" y="${H-8}" text-anchor="middle">${m.slice(2,4)}.${+m.slice(5)}</text>`).join('')+'</g>';
+  return '<g class="axis">'+MONTHS.map((m,i)=>`<text x="${M.l+bw*i+bw/2}" y="${H-8}" text-anchor="middle">${m.slice(2,4)}.${+m.slice(5)}${EST.has(m)?'예':''}</text>`).join('')+'</g>';
 }
 function stacked(id,series,life){
   const W=CW, ih=H-M.t-M.b;
@@ -705,7 +712,7 @@ function stacked(id,series,life){
   s+='<g class="axis">'+cols.map((c,k)=>{
     const cx=(M.l+bw*k+bw/2).toFixed(1);
     if(c.x) return `<text x="${cx}" y="${H-8}" text-anchor="middle" style="fill:var(--gold);font-weight:800">${ym(life.month).slice(2)}</text>`;
-    return `<text x="${cx}" y="${H-8}" text-anchor="middle"${inWin&&c.m===life.month?' style="fill:var(--gold);font-weight:800"':''}>${c.m.slice(2,4)}.${+c.m.slice(5)}</text>`;
+    return `<text x="${cx}" y="${H-8}" text-anchor="middle"${inWin&&c.m===life.month?' style="fill:var(--gold);font-weight:800"':''}>${c.m.slice(2,4)}.${+c.m.slice(5)}${EST.has(c.m)?'예':''}</text>`;
   }).join('')+'</g>';
   let lifeSvg='';
   if(life){
@@ -732,12 +739,12 @@ function stacked(id,series,life){
     s+=`<g class="col" data-i="${i}" style="--i:${k}">`;
     series.forEach(sr=>{
       const h=ih*sr.v[i]/max; y0-=h;
-      s+=`<rect class="seg" x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,h-.8).toFixed(1)}" rx="2.5" fill="${sr.c}"/>`;
+      s+=`<rect class="seg" x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,h-.8).toFixed(1)}" rx="2.5" fill="${sr.c}"${EST.has(MONTHS[i])?' fill-opacity=".5" stroke="#fff" stroke-opacity=".75" stroke-dasharray="3 3"':''}/>`;
       if(h>=15&&w>=26&&sr.v[i]>0) s+=`<text class="lab" x="${xc}" y="${(y0+h/2+3.8).toFixed(1)}" text-anchor="middle">${fmt(sr.v[i])}</text>`;
     });
     const isLife=inWin&&c.m===life.month;
     if(isLife){ const top=y0, hh=M.t+ih-y0; s+=`<rect x="${(x-3).toFixed(1)}" y="${(top-3).toFixed(1)}" width="${(w+6).toFixed(1)}" height="${(hh+3).toFixed(1)}" rx="4" fill="none" stroke="var(--gold)" stroke-width="2"/>`; }
-    if(totals[i]>0) s+=`<text class="tot" x="${xc}" y="${(y0-7).toFixed(1)}" text-anchor="middle"${isLife?' style="fill:var(--gold)"':''}>${fmt(totals[i])}</text>`;
+    if(totals[i]>0) s+=`<text class="tot" x="${xc}" y="${(y0-7).toFixed(1)}" text-anchor="middle"${isLife?' style="fill:var(--gold)"':''}>${EST.has(MONTHS[i])?'≈':''}${fmt(totals[i])}</text>`;
     if(isLife) s+=`<text x="${xc}" y="${(y0-21).toFixed(1)}" text-anchor="middle" class="twk" font-size="10.5" font-weight="800" fill="var(--gold)">★ 최대</text>`;
     s+=`<rect x="${(M.l+bw*k).toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ih}" fill="transparent"/></g>`;
   });
@@ -751,13 +758,14 @@ function multiLine(id,series){
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-chart="${id}">${axes(min,max,4,W)}${xlabels(W,R)}`;
   series.forEach(sr=>{
     const pts=sr.v.map((v,i)=>v>0?[px(i),py(v)]:null);
-    let path='',pen=false;
-    pts.forEach(p=>{ if(!p){pen=false;return;} path+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '; pen=true; });
+    let path='',pen=false,dash='';
+    pts.forEach((p,i)=>{ if(p&&EST.has(MONTHS[i])){ const q=pts[i-1]; if(q) dash+='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+' L'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '; return; } if(!p){pen=false;return;} path+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '; pen=true; });
     s+=`<path d="${path}" fill="none" stroke="${sr.c}" stroke-width="${sr.bold?3.2:2}" ${sr.bold?'':'stroke-opacity=".9"'} stroke-linejoin="round" stroke-linecap="round" class="ln" pathLength="1"/>`;
-    pts.forEach(p=>{ if(!p) return; s+=`<circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.bold?3.6:2.4}" fill="${sr.bold?'var(--surface)':sr.c}" stroke="${sr.c}" stroke-width="${sr.bold?2:0}"/>`; });
+    if(dash) s+=`<path d="${dash}" fill="none" stroke="${sr.c}" stroke-width="${sr.bold?2.4:1.6}" stroke-dasharray="4 4" stroke-opacity=".8"/>`;
+    pts.forEach((p,i)=>{ if(!p) return; const e=EST.has(MONTHS[i]); s+=`<circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.bold?3.6:2.4}" fill="${(sr.bold||e)?'var(--surface)':sr.c}" stroke="${sr.c}" stroke-width="${(sr.bold||e)?2:0}"/>`; });
     if(sr.bold && n<=14) pts.forEach((p,i)=>{ if(p) s+=`<text class="tot" x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="middle">${fmt1(sr.v[i])}</text>`; });
   });
-  const ends=series.map(sr=>{ let li=-1; sr.v.forEach((v,i)=>{ if(v>0) li=i; }); return li<0?null:{sr,li,y:py(sr.v[li])}; }).filter(Boolean).sort((a,b)=>a.y-b.y);
+  const ends=series.map(sr=>{ let li=-1; sr.v.forEach((v,i)=>{ if(v>0&&i<=LI) li=i; }); return li<0?null:{sr,li,y:py(sr.v[li])}; }).filter(Boolean).sort((a,b)=>a.y-b.y);
   for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<13) ends[i].y=ends[i-1].y+13;
   ends.forEach(e=>{ s+=`<text x="${(px(n-1)+14).toFixed(1)}" y="${(e.y+4).toFixed(1)}" font-size="11" font-weight="700" fill="${e.sr.c}">${e.sr.n} ${fmt1(e.sr.v[e.li])}</text>`; });
   for(let i=0;i<n;i++) s+=`<g class="col" data-i="${i}"><rect x="${(M.l+bw*i).toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ih}" fill="transparent"/></g>`;
@@ -860,10 +868,10 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.act==='cont') planSave(t.dataset.id,{'이어가기':t.value});
 });
 function insights(d,D,rec){
-  const n=MONTHS.length,l=n-1,p=n-2,g=k=>(d.series[k]||[]);
+  const n=MONTHS.length,l=LI,p=LI-1,g=k=>(d.series[k]||[]);
   const mm=mLabel(MONTHS[l]);
   const who=d.id==='salon'?'우리 살롱':(d.title==='부원장'?d.name+' 부원장님':d.name+' 님');
-  const isMax=a=>{ const v=a[l]; return v>0&&v>=Math.max(...a); };
+  const isMax=a=>{ const v=a[l]; return v>0&&v>=Math.max(...a.slice(0,LI+1)); };
   const perRec=isMax(D.per), newRec=isMax(g('newC')), preRec=isMax(g('prepaidSale')), refRec=isMax(g('referralC')), retRec=isMax(g('returnC'));
   const t=D.treat, a3=[t[l-3],t[l-2],t[l-1]].filter(x=>x>0), b3=a3.length?a3.reduce((x,y)=>x+y,0)/a3.length:0, up=b3>0?(t[l]-b3)/b3*100:0;
   const streak=l>=3&&t[l]>t[p]&&t[p]>t[l-2]&&t[l-2]>t[l-3]&&t[l-3]>0;
@@ -896,7 +904,7 @@ function insights(d,D,rec){
 }
 function bottle(d,D){
   if(!D.hasPay) return '';
-  const n=MONTHS.length,l=n-1,p=n-2,u=d.series.prepaidUse||[];
+  const n=MONTHS.length,l=LI,p=LI-1,u=d.series.prepaidUse||[];
   const pct=MONTHS.map((_,i)=>D.treat[i]>0?(u[i]||0)/D.treat[i]*100:0);
   const v=pct[l], dl=v-pct[p];
   const past=pct.slice(Math.max(0,l-6),l).filter(x=>x>0), avg=past.length?past.reduce((a,b)=>a+b,0)/past.length:0;
@@ -923,10 +931,10 @@ function renderPanel(d,anim){
   anim=!!anim&&!reduce;
   panel.classList.toggle('anim',anim); setAcc(panel,(FRM[LIST.indexOf(d)]||{}).mood);
   CW=Math.max(innerWidth<900?Math.max(640,MONTHS.length*34+120):300, Math.floor(panel.clientWidth-38)||760);
-  const s=d.series, D=derived(s), n=MONTHS.length, last=n-1, prev=n-2;
+  const s=d.series, D=derived(s), n=MONTHS.length, last=LI, prev=LI-1;
   const g=k=>MONTHS.map((_,i)=>(s[k]||[])[i]||0);
   const delta=(a,b)=>{ if(!b) return ''; const p=(a-b)/b*100; return `<em class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(1)}% <span style="color:var(--muted);font-weight:500">전월 대비</span></em>`; };
-  const life=(k,arr,unit)=>{ const Lf=(LIFE[d.id]||{})[k]; if(Lf) return {v:Lf.v,month:Lf.month,unit,tag:'생애 최대'}; const m=Math.max(...arr); return {v:m,month:MONTHS[arr.indexOf(m)],unit,tag:'기간 내 최대'}; };
+  const life=(k,arr,unit)=>{ const Lf=(LIFE[d.id]||{})[k]; if(Lf) return {v:Lf.v,month:Lf.month,unit,tag:'생애 최대'}; const m=Math.max(...arr.slice(0,LI+1)); return {v:m,month:MONTHS[arr.indexOf(m)],unit,tag:'기간 내 최대'}; };
   const lT=life('treat',D.treat,'만'), lP=D.hasPay?life('pay',D.pay,'만'):null, lC=life('cust',D.cust,'명');
   const lfTxt=l=>`<span class="lf">${l.tag} ${fmt(l.v)}${l.unit}${l.month?' · '+l.month.slice(0,4)+'.'+l.month.slice(5):''}</span>`;
   const rec={T:lT.month===MONTHS[last]&&D.treat[last]>0, P:!!lP&&lP.month===MONTHS[last]&&D.pay[last]>0, C:lC.month===MONTHS[last]&&D.cust[last]>0};
@@ -938,6 +946,9 @@ function renderPanel(d,anim){
     crd('명단가',D.per[last],1,'만',delta(D.per[last],D.per[prev]),'',false)
   ].join('');
   const ins=insights(d,D,rec);
+  let estbar='';
+  if(EST.size&&ESTI){ const e=MONTHS.length-1, dl=(a,b)=>b?`<em class="${a>=b?'up':'down'}">${a>=b?'▲':'▼'} ${Math.abs((a-b)/b*100).toFixed(1)}%</em>`:'';
+    estbar=`<div class="estbar"><b>${mLabel(MONTHS[e])} 마감 예상</b><span>시술매출 <strong>${fmt(D.treat[e])}만</strong> ${dl(D.treat[e],D.treat[last])}</span>${D.hasPay?`<span>결제매출 <strong>${fmt(D.pay[e])}만</strong> ${dl(D.pay[e],D.pay[last])}</span>`:''}<span>고객 수 <strong>${fmt(D.cust[e])}명</strong> ${dl(D.cust[e],D.cust[last])}</span><small>${ESTI.asof}까지 실적 + 남은 영업일을 요일별 가중치로 예상 · 전월 대비는 ${mLabel(MONTHS[last])} 마감 기준 · 그래프의 점선·'예'는 예상값</small></div>`; }
 
   const T=D.hasPay?[{n:'현장결제',c:'#A78BFA',v:g('onsite')},{n:'선불회원권 차감',c:'#F472B6',v:g('prepaidUse')}]:[{n:'시술매출',c:'#A78BFA',v:g('treat')}];
   const P=[{n:'현장결제',c:'#A78BFA',v:g('onsite')},{n:'선불회원 판매',c:'#F472B6',v:g('prepaidSale')},{n:'점판',c:'#FBBF24',v:g('retail')}];
@@ -950,7 +961,7 @@ function renderPanel(d,anim){
 
   panel.innerHTML=`
     ${ins.greet}${ins.badges}
-    <div class="cards">${cards}</div>
+    <div class="cards">${cards}</div>${estbar}
     ${bottle(d,D)}
     ${planCards(d)}
     <div class="charts">
@@ -960,7 +971,7 @@ function renderPanel(d,anim){
       <div class="chart"><h3>시술매출 명단가<small>단위: 만원</small></h3><p>시술매출 ÷ 고객 수 · 고객 1명이 한 달 동안 시술에 쓴 평균 금액 · 고객 구분별과 합계</p>${sxw('per')}${legend('per',L)}<div class="tip" id="tip-per"></div></div>
       ${LP?`<div class="chart"><h3>결제매출 명단가<small>단위: 만원</small></h3><p>결제매출 ÷ 고객 수 · 선불 판매와 점판을 포함한 고객 1명당 평균 결제 금액 · 고객 구분별과 합계</p>${sxw('pper')}${legend('pper',LP)}<div class="tip" id="tip-pper"></div></div>`:''}
     </div>
-    <p class="note">${SAMPLE?'※ 화면의 숫자와 액션플랜은 확인용 예시이며 실제 내용이 아닙니다.<br>':'※ 2025년 1월~2026년 11월 매출 집계 기준이며, 최대치는 이 기간 안에서의 최대입니다. 디자이너 입사 전 달은 비워 둡니다.<br>'}시술매출 명단가 = 시술매출 ÷ 고객 수(중복 제외), 결제매출 명단가 = 결제매출 ÷ 결제 자료의 고객 수. 구분별 명단가는 구분별 매출 ÷ 구분별 고객 수입니다. 선불 사용 비중 = 선불회원권 차감 ÷ 시술매출입니다. 프레임 테두리 색은 시술매출·결제매출·고객 수를 직전 3개월 평균과 비교한 결과입니다(평균 +2% 초과 상승, -2% 미만 하강).</p>`;
+    <p class="note">${SAMPLE?'※ 화면의 숫자와 액션플랜은 확인용 예시이며 실제 내용이 아닙니다.<br>':'※ 2025년 1월~2026년 11월 마감 집계 기준이며(12월은 12/15까지 실적에 요일별 가중치로 예상한 값), 최대치는 이 기간 안에서의 최대입니다. 디자이너 입사 전 달은 비워 둡니다.<br>'}시술매출 명단가 = 시술매출 ÷ 고객 수(중복 제외), 결제매출 명단가 = 결제매출 ÷ 결제 자료의 고객 수. 구분별 명단가는 구분별 매출 ÷ 구분별 고객 수입니다. 선불 사용 비중 = 선불회원권 차감 ÷ 시술매출입니다. 프레임 테두리 색은 시술매출·결제매출·고객 수를 직전 3개월 평균과 비교한 결과입니다(평균 +2% 초과 상승, -2% 미만 하강).</p>`;
   panel.insertAdjacentHTML('beforeend',`<div class="rep-wrap"><button class="rep-btn" data-rep="${idAlias(d.id)}" data-name="${escH(d.name)}">상세 분석 보기</button></div>`);
   dframe.classList.remove('rec'); void dframe.offsetWidth;
   if(anim){ countUp(panel); if(rec.T||rec.P||rec.C) dframe.classList.add('rec'); }
@@ -976,7 +987,7 @@ function bindTips(root){
         if(i<0){ const l=cfg.life; tip.innerHTML=`<b>${l.month.slice(0,4)}.${l.month.slice(5)} · ${l.tag}</b><div><span>${cfg.unit==='명'?'고객 수':'매출'}</span><span>${fmt(l.v)}${cfg.unit}</span></div>`; pos(ev); return; }
         let rows=cfg.series.map(sr=>`<div><span><i style="--c:${sr.c}">●</i> ${sr.n}</span><span>${f(sr.v[i])}${cfg.unit}</span></div>`).join('');
         if(cfg.total&&cfg.series.length>1) rows+=`<div style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><b style="margin:0">합계</b><b style="margin:0">${f(cfg.series.reduce((a,x)=>a+x.v[i],0))}${cfg.unit}</b></div>`;
-        tip.innerHTML=`<b>${MONTHS[i].replace('-','.')}${cfg.life&&cfg.life.month===MONTHS[i]?' · ★ '+cfg.life.tag:''}</b>${rows}`;
+        tip.innerHTML=`<b>${MONTHS[i].replace('-','.')}${EST.has(MONTHS[i])?' · 예상':''}${cfg.life&&cfg.life.month===MONTHS[i]?' · ★ '+cfg.life.tag:''}</b>${rows}`;
         pos(ev);
       };
       const pos=ev=>{
