@@ -181,6 +181,9 @@ body.open .hint,body.open .nav{opacity:0;pointer-events:none}
 .rep-wrap{margin:22px 0 6px;display:flex;justify-content:center}
 .rep-btn{font:inherit;font-weight:800;font-size:15px;letter-spacing:-.2px;color:#fff;border:0;border-radius:99px;padding:14px 30px;cursor:pointer;background:var(--grad);box-shadow:0 8px 28px rgba(193,71,194,.35)}
 .rep-btn:active{transform:scale(.98)}
+.rep-wrap{gap:10px;flex-wrap:wrap}
+.rep-btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.note.mv{margin:10px 0 0;color:var(--soft)}.note.mv b{color:var(--ink)}
 #repv{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #repv.on{display:flex}
 #repv header{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface2)}
@@ -408,6 +411,28 @@ body.open .backbtn{display:none}
 .top{z-index:45}
 .sample{display:inline-block}
 @media (max-width:899px){ .title{top:calc(112px + env(safe-area-inset-top))} .title p{font-size:12px;padding:0 8px} .pp .cap{font-size:13px;margin-top:12px} .pp .cap i{display:block;margin-top:2px;font-size:11px} .nav{display:none} .lg .lgn{font-size:14px;margin-top:6px} .backbtn{left:14px;top:calc(68px + env(safe-area-inset-top))} }
+
+.acts{margin:6px 0 18px}
+.acts h3{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.acts h3 small{font-size:11.5px;font-weight:600;color:var(--muted)}
+.acts h3.sub{margin-top:18px}
+.act-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.act{padding:14px 15px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:flex;flex-direction:column;gap:8px}
+.act .no{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;background:var(--grad)}
+.act h4{margin:0;font-size:14.5px;font-weight:800;line-height:1.4;letter-spacing:-.3px}
+.act .why{margin:0;font-size:12px;line-height:1.55;color:var(--soft)}
+.act dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px;line-height:1.5}
+.act dt{color:var(--muted);font-weight:700;white-space:nowrap}
+.act dd{margin:0}
+.act-more{margin-top:10px}
+.act-more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--soft);padding:6px 0}
+.act-more .act-grid{margin-top:8px}
+.act-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.act-list button{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;gap:10px;align-items:baseline;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.act-list button b{font-weight:800;font-size:13.5px;min-width:46px}
+.act-list button span{font-size:12px;line-height:1.5;color:var(--soft)}
+.act-list button:hover{border-color:var(--gold)}
+@media(max-width:620px){.act-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -478,13 +503,13 @@ const auraCol=m=>m==='up'?'rgba(240,80,158,.62)':m==='down'?'rgba(45,212,191,.5)
 function setAcc(el,mood){ const a=MOODC[mood]||MOODC.flat, m=MOODS[mood]||MOODS.flat; el.style.setProperty('--a1',a[0]); el.style.setProperty('--a2',a[1]); el.style.setProperty('--a3',a[2]); el.style.setProperty('--s1',hexA(a[0],.6)); el.style.setProperty('--s2',hexA(a[2],.5)); el.style.setProperty('--spd',m.spd); el.style.setProperty('--beam',m.beam); }
 let FRM=[];
 const SALON = {id:'salon', name:'살롱 전체', title:'합계', img:'am-logo-mia.webp'};
-let EST=new Set(), LI=0, ESTI=null, MONTHS=[], LIST=[], SAMPLE=true, PLANS={}, PLANM={last:'',cur:''}, LIFE={};
+let MOVES={}, REPS={}, EST=new Set(), LI=0, ESTI=null, MONTHS=[], LIST=[], SAMPLE=true, PLANS={}, PLANM={last:'',cur:''}, LIFE={};
 const SEG=[ {k:'newC',r:'revNew',n:'신규',c:'#2DD4BF'},{k:'returnC',r:'revReturn',n:'재방',c:'#A78BFA'},{k:'replaceC',r:'revReplace',n:'대체',c:'#FBBF24'},{k:'referralC',r:'revReferral',n:'소개',c:'#F0509E'} ];
 const KEYS=['onsite','prepaidUse','prepaidSale','retail',...SEG.map(s=>s.k),...SEG.map(s=>s.r),'uniq','pUniq','pNewC','pReturnC','pReplaceC','pReferralC','pRevNew','pRevReturn','pRevReplace','pRevReferral'];
 
 /* ---------------- 데이터 ---------------- */
 function build(data){
-  MONTHS=data.months; EST=new Set(data.est||[]); ESTI=data.estInfo||null; LI=MONTHS.length-1; while(LI>0&&EST.has(MONTHS[LI])) LI--; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null;
+  MONTHS=data.months; EST=new Set(data.est||[]); ESTI=data.estInfo||null; LI=MONTHS.length-1; while(LI>0&&EST.has(MONTHS[LI])) LI--; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null; MOVES=data.moves||{}; REPS=data.reports||{}; ACTS=data.actions||{};
   const total=data.salon||(()=>{ const t={}; KEYS.forEach(k=>t[k]=MONTHS.map((_,i)=>data.designers.reduce((a,d)=>a+((d.series[k]||[])[i]||0),0))); return t; })();
   LIST=[{...SALON,series:total},...data.designers];
   $('#sampleTag').hidden=!SAMPLE;
@@ -518,30 +543,17 @@ const BR=[
 ];
 function rng(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const nz=(seed,k)=>rng(seed*7919+k*104729+13)();
+const PERIODS=(()=>{ const a=[]; for(let y=2025;y<=2026;y++) for(let m=1;m<=12;m++) a.push(y+'-'+String(m).padStart(2,'0')); return a; })();
+/* 비밀번호를 넣기 전에는 실제 숫자 없이 모양만 잡아 두는 자리표시 자료입니다 (모든 사람이 같은 크기) */
 function makeData(B,bi){
-  const now=new Date(), NM=18, ym=now.getFullYear()*12+now.getMonth(), months=[];
-  for(let i=NM-1;i>=0;i--){ const v=ym-i; months.push(Math.floor(v/12)+'-'+String(v%12+1).padStart(2,'0')); }
-  const share=[.22,.50,.15,.13], price=[9.2,10.4,7.8,9.8], R1=v=>Math.round(v*10)/10;
-  const designers=B.people.map((P,pi)=>{
-    const seed=(bi+1)*100+pi*13+7, lvl=P[4], g=.004+pi*.004;
-    const s={}; KEYS.forEach(k=>s[k]=[]);
-    months.forEach((m,i)=>{
-      const abs=ym-(NM-1-i), mo=abs%12, sea=1+.08*Math.sin((mo-2)/12*6.2832), gr=Math.pow(1+g,i-(NM-1)), e=nz(seed,abs);
-      const tot=Math.round(112*lvl*sea*gr*(.86+.28*e));
-      const cs=share.map((sh,j)=>Math.max(1,Math.round(tot*sh*(.88+.24*nz(seed+j+3,abs)))));
-      const rv=cs.map((c,j)=>R1(c*price[j]*(.9+.12*lvl)*(.94+.12*nz(seed+j+9,abs))));
-      const treat=rv.reduce((a,b)=>a+b,0), on=R1(treat*(.54+.06*nz(seed+5,abs)));
-      s.onsite.push(on); s.prepaidUse.push(R1(treat-on));
-      s.prepaidSale.push(R1(treat*(.28+.16*nz(seed+6,abs)))); s.retail.push(R1(treat*(.04+.02*nz(seed+7,abs))));
-      ['newC','returnC','replaceC','referralC'].forEach((k,j)=>s[k].push(cs[j]));
-      ['revNew','revReturn','revReplace','revReferral'].forEach((k,j)=>s[k].push(rv[j]));
-      const cust=cs.reduce((a,b)=>a+b,0); s.uniq.push(Math.round(cust*.96)); s.pUniq.push(Math.round(cust*.96));
-      ['pNewC','pReturnC','pReplaceC','pReferralC'].forEach((k,j)=>s[k].push(cs[j]));
-      ['pRevNew','pRevReturn','pRevReplace','pRevReferral'].forEach((k,j)=>s[k].push(R1(rv[j]*1.14)));
-    });
+  const designers=B.people.map(P=>{
+    const s={}; KEYS.forEach(k=>s[k]=PERIODS.map(()=>0));
+    s.onsite=PERIODS.map(()=>50); s.prepaidUse=PERIODS.map(()=>50);
+    ['newC','returnC','replaceC','referralC','pNewC','pReturnC','pReplaceC','pReferralC'].forEach(k=>s[k]=PERIODS.map(()=>25));
+    s.uniq=PERIODS.map(()=>100); s.pUniq=PERIODS.map(()=>100);
     return {id:B.id+'-'+P[0],name:P[1],title:P[2],img:'am-'+P[0]+'.webp',series:s};
   });
-  return {sample:true,months,designers};
+  return {sample:false,months:PERIODS,est:['2026-12'],estInfo:{asof:'12/15'},designers};
 }
 function compFRM(list){
   const frm=list.map(d=>{
@@ -552,7 +564,7 @@ function compFRM(list){
     return {cust:D.cust[li],treat:D.treat[li],comp,mood:comp>.02?'up':comp<-.02?'down':'flat'};
   });
   const maxT=Math.max(1,...frm.slice(1).map(x=>x.treat));
-  frm.forEach((x,i)=>{ x.k=i===0?1:Math.min(1,x.treat/maxT); });
+  frm.forEach((x,i)=>{ x.k=i===0?1:(x.treat>0?Math.min(1,x.treat/maxT):.6); });
   return frm;
 }
 
@@ -586,10 +598,9 @@ function turn(dir){ if(!introDone||AB<0||LOCKED()) return; lastInput=performance
 function choose(i){ if(LOCKED()) return; lastInput=performance.now(); const t=scrollRot()+auto; auto+=norm(-i*step-t); pending=i; }
 
 /* ----- 지점 비밀번호 (이 브라우저 화면 안에서만 확인 · 저장하지 않음) ----- */
-const PWH=["618816e255a891c96e9faf5d2e1518c9eb330ccc0c42f7b54eda6e290f99b29d", "21a5e3219b2e1b3f6ae94777ee846168cac61dc5833dfaf89bf2bcc6b72c854c"], PWS='ameu-ds|';
-let UNL=[false,false], GATE=-1, gT=0, wrong=0, lockUntil=0, lockTm=0;
+let PINS=['',''];
+let UNL=[false,false], GATE=-1, gT=0, wrong=0, lockUntil=0, lockTm=0, BUSY=false;
 const LOCKED=()=>AB>=0&&!UNL[AB];
-async function pwHash(b,pin){ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(PWS+b+'|'+pin)); return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 const pwEl=$('#pw'), pwIn=[...document.querySelectorAll('#pwPin input')], pwMsg=$('#pwMsg');
 function pwClear(){ pwIn.forEach(i=>i.value=''); }
 function openGate(b){
@@ -604,12 +615,28 @@ function pwTick(){
   if(left>0){ pwMsg.textContent='여러 번 틀렸어요. '+left+'초 뒤에 다시 입력해 주세요'; pwIn.forEach(i=>i.disabled=true); lockTm=setTimeout(pwTick,500); }
   else { pwIn.forEach(i=>i.disabled=false); if(lockUntil&&GATE>=0){ lockUntil=0; wrong=0; pwMsg.textContent=''; pwClear(); pwIn[0].focus(); } }
 }
+/* 비밀번호가 맞으면 암호화된 실제 자료가 풀립니다. 틀리면 풀리지 않으므로 화면에서만 가리는 방식이 아닙니다 */
+function applyReal(b,data){
+  DATAB[b]=data; build(data); LIST[0]={...LIST[0],name:BR[b].name,title:'합계',img:BR[b].logo};
+  LISTB[b]=LIST.slice(); FRMB[b]=compFRM(LISTB[b]); FRM=FRMB[b];
+  PEL.forEach(p=>{ if(p.b===b) p.el.style.setProperty('--ac',auraCol(FRMB[b][p.j+1].mood)); });
+  starsBuild();
+}
 async function pwCheck(){
+  if(BUSY) return;
   const pin=pwIn.map(i=>i.value).join(''); if(pin.length<4||GATE<0||Date.now()<lockUntil) return;
-  const b=GATE; let ok=false;
-  try{ ok=(await pwHash(b,pin))===PWH[b]; }catch(e){ pwMsg.textContent='이 브라우저에서는 확인할 수 없어요. 최신 브라우저로 열어 주세요'; return; }
+  const b=GATE; let data=null, st='';
+  if(!(window.crypto&&crypto.subtle)){ pwMsg.textContent='이 브라우저에서는 확인할 수 없어요. 최신 브라우저로 열어 주세요'; return; }
+  BUSY=true; pwIn.forEach(i=>i.disabled=true); pwMsg.textContent='확인하는 중…';
+  try{
+    const r=await fetch('ameu-data-'+BR[b].id+'.enc',{cache:'no-store'}); if(!r.ok) throw new Error('nofile');
+    const buf=await r.arrayBuffer();
+    try{ data=JSON.parse(new TextDecoder().decode(await decryptBytes(buf,pin))); }catch(e){ st='bad'; }
+  }catch(e){ st='net'; }
+  BUSY=false; pwIn.forEach(i=>i.disabled=false);
   if(GATE!==b) return;
-  if(ok){ UNL[b]=true; wrong=0; closeGate(); document.body.classList.remove('lk'); lastInput=performance.now(); fiLast=-1; return; }
+  if(st==='net'){ pwMsg.textContent='자료를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요'; pwClear(); pwIn[0].focus(); return; }
+  if(!st){ PINS[b]=pin; UNL[b]=true; wrong=0; applyReal(b,data); closeGate(); document.body.classList.remove('lk'); lastInput=performance.now(); fiLast=-1; return; }
   wrong++; pwClear(); const bx=$('#pwPin'); bx.classList.remove('err'); void bx.offsetWidth; bx.classList.add('err');
   if(wrong>=5){ lockUntil=Date.now()+60000; pwTick(); } else { pwMsg.textContent='비밀번호가 달라요. 다시 입력해 주세요 ('+wrong+'/5)'; pwIn[0].focus(); }
 }
@@ -635,7 +662,7 @@ function setBranch(b){
   } else { N=0; }
   PEL.forEach(p=>{ p.on=(p.b===b); p.idx=p.on?p.j:-1; p.t0=0; });
   layout();
-  const t=b<0?'아미유헤어':BR[b].name; $('#ttl').innerHTML=b<0?'<h1>아미유헤어</h1><p>지점 로고를 눌러 보세요 · 가상의 예시 대시보드</p>':'<h1>'+t+'</h1><p>로고나 디자이너를 눌러 보세요 · 스크롤하면 한 명씩 만나요</p>';
+  const t=b<0?'아미유헤어':BR[b].name; $('#ttl').innerHTML=b<0?'<h1>아미유헤어</h1><p>지점 로고를 눌러 보세요</p>':'<h1>'+t+'</h1><p>로고나 디자이너를 눌러 보세요 · 스크롤하면 한 명씩 만나요</p>';
   $('#fxnote').innerHTML='';
   closeGate(); document.body.classList.toggle('lk',LOCKED());
   if(LOCKED()){ const bb=b; gT=setTimeout(()=>openGate(bb),650+(N-1)*170+1100); }
@@ -729,8 +756,8 @@ function tick(now){
     geo[2+i]={cx:sx,cy:sy-h*sc/2,hw:w*sc/2,hh:h*sc/2,vis:(.4+.6*depth)*k,col:(DAY&&FRMB[p.b][j+1].mood==='down')?'#0E9F8E':MOODC[FRMB[p.b][j+1].mood][1]};
   });
   starsDraw(now,geo,starA);
-  if(AB>=0&&fi!==fiLast&&introDone){ fiLast=fi; const x=FRM[fi+1]; $('#fxnote').innerHTML='별 하나는 '+mLabel(MONTHS[LI])+'에 찾아온 고객 한 분 · '+BR[AB].name+' <b>'+fmt(FRM[0].cust)+'</b>분 · '+LIST[fi+1].name+' <b>'+fmt(x.cust)+'</b>분'; }
-  if(AB<0&&introDone&&fiLast!==-2){ fiLast=-2; $('#fxnote').innerHTML='별 하나는 '+mLabel(MONTHS[LI])+'에 찾아온 고객 한 분 · '+BR.map((b,i)=>b.name+' <b>'+fmt(FRMB[i][0].cust)+'</b>분').join(' · '); }
+  if(AB>=0&&fi!==fiLast&&introDone){ fiLast=fi; const x=FRM[fi+1]; $('#fxnote').innerHTML=LOCKED()?'':'별 하나는 '+mLabel(MONTHS[LI])+'에 찾아온 고객 한 분 · '+BR[AB].name+' <b>'+fmt(FRM[0].cust)+'</b>분 · '+LIST[fi+1].name+' <b>'+fmt(x.cust)+'</b>분'; }
+  if(AB<0&&introDone&&fiLast!==-2){ fiLast=-2; $('#fxnote').innerHTML='별 하나는 한 달 동안 찾아온 고객 한 분 · 지점 비밀번호를 넣으면 실제 숫자가 열립니다'; }
   if(pending!==null&&Math.abs(target-cur)<.6){ const i=pending; pending=null; openDetail(i+1); }
   requestAnimationFrame(tick);
 }
@@ -800,14 +827,29 @@ let CW=760;
 const H=270, M={l:50,r:14,t:30,b:28};
 function niceMax(v){ const p=Math.pow(10,Math.floor(Math.log10(v))); const m=v/p; return ([1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(x=>m<=x+1e-9)||10)*p; }
 let YT=[];
-function axes(min,max,n,W){
+function axes(min,max,n,W,dec){
   YT=[];
   let g='<g class="axis">';
+  const f=v=>dec?fmt1(v):fmt(v);
   for(let i=0;i<=n;i++){
     const v=min+(max-min)*i/n, y=M.t+(H-M.t-M.b)*(1-i/n);
-    YT.push([y,fmt(v)]);
-    g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}"/><text x="${M.l-7}" y="${y+3.5}" text-anchor="end">${fmt(v)}</text>`;
+    YT.push([y,f(v)]);
+    g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}"/><text x="${M.l-7}" y="${y+3.5}" text-anchor="end">${f(v)}</text>`;
   }
+  return g+'</g>';
+}
+/* 명단가 그래프: 0부터 시작하지 않고 값이 움직이는 구간만 크게 보여 줍니다 (위아래 여백을 최소로) */
+function tightRange(lo,hi){
+  const span=Math.max(hi-lo,hi*.04,.2), pad=span*.1;
+  const a=Math.max(0,lo-pad), b=hi+pad, raw=(b-a)/6;
+  const p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p, step=([1,2,2.5,5,10].find(x=>m<=x+1e-9)||10)*p;
+  const ticks=[]; for(let k=Math.ceil(a/step-1e-9);k*step<=b+1e-9;k++) ticks.push(Math.round(k*step*1000)/1000);
+  return {min:a,max:b,ticks,dec:Math.abs(step-Math.round(step))>1e-9};
+}
+function axesT(min,max,ticks,W,dec){
+  YT=[]; let g='<g class="axis">'; const f=v=>dec?fmt1(v):fmt(v);
+  ticks.forEach(v=>{ const y=M.t+(H-M.t-M.b)*(1-(v-min)/(max-min)); YT.push([y,f(v)]);
+    g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}"/><text x="${M.l-7}" y="${y+3.5}" text-anchor="end">${f(v)}</text>`; });
   return g+'</g>';
 }
 function xlabels(W,R){
@@ -869,9 +911,13 @@ function stacked(id,series,life){
 function multiLine(id,series){
   const R=76, W=CW, n=MONTHS.length, bw=(W-M.l-R)/n, ih=H-M.t-M.b;
   const all=series.flatMap(x=>x.v).filter(v=>v>0); if(!all.length) all.push(1);
-  const min=Math.max(0,Math.floor(Math.min(...all)*.75)), max=Math.ceil(Math.max(...all)*1.12);
+  /* 합계(굵은 선)가 움직이는 구간을 크게 보여 줍니다. 합계에서 너무 멀리 떨어진 값은 잘라서 그립니다 */
+  const bold=series.find(x=>x.bold), bv=bold?bold.v.filter(v=>v>0):[];
+  let lo=Math.min(...all), hi=Math.max(...all);
+  if(bv.length){ const l0=Math.min(...bv), h0=Math.max(...bv), sp=Math.max(h0-l0,h0*.06), a=l0-sp, b=h0+sp, inr=all.filter(v=>v>=a&&v<=b); lo=Math.min(l0,...inr); hi=Math.max(h0,...inr); }
+  const TR=tightRange(lo,hi), min=TR.min, max=TR.max;
   const px=i=>M.l+bw*i+bw/2, py=v=>M.t+ih*(1-(v-min)/(max-min));
-  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-chart="${id}">${axes(min,max,4,W)}${xlabels(W,R)}`;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-chart="${id}">${axesT(min,max,TR.ticks,W,TR.dec)}${xlabels(W,R)}<defs><clipPath id="clp${id}"><rect x="${M.l}" y="${M.t-3}" width="${W-M.l-M.r+8}" height="${ih+6}"/></clipPath></defs><g clip-path="url(#clp${id})">`;
   series.forEach(sr=>{
     const pts=sr.v.map((v,i)=>v>0?[px(i),py(v)]:null);
     let path='',pen=false,dash='';
@@ -881,7 +927,8 @@ function multiLine(id,series){
     pts.forEach((p,i)=>{ if(!p) return; const e=EST.has(MONTHS[i]); s+=`<circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.bold?3.6:2.4}" fill="${(sr.bold||e)?'var(--surface)':sr.c}" stroke="${sr.c}" stroke-width="${(sr.bold||e)?2:0}"/>`; });
     if(sr.bold && n<=14) pts.forEach((p,i)=>{ if(p) s+=`<text class="tot" x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="middle">${fmt1(sr.v[i])}</text>`; });
   });
-  const ends=series.map(sr=>{ let li=-1; sr.v.forEach((v,i)=>{ if(v>0&&i<=LI) li=i; }); return li<0?null:{sr,li,y:py(sr.v[li])}; }).filter(Boolean).sort((a,b)=>a.y-b.y);
+  s+='</g>';
+  const ends=series.map(sr=>{ let li=-1; sr.v.forEach((v,i)=>{ if(v>0&&i<=LI) li=i; }); return li<0?null:{sr,li,y:Math.max(M.t+6,Math.min(M.t+ih-4,py(sr.v[li])))}; }).filter(Boolean).sort((a,b)=>a.y-b.y);
   for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<13) ends[i].y=ends[i-1].y+13;
   ends.forEach(e=>{ s+=`<text x="${(px(n-1)+14).toFixed(1)}" y="${(e.y+4).toFixed(1)}" font-size="11" font-weight="700" fill="${e.sr.c}">${e.sr.n} ${fmt1(e.sr.v[e.li])}</text>`; });
   for(let i=0;i<n;i++) s+=`<g class="col" data-i="${i}"><rect x="${(M.l+bw*i).toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ih}" fill="transparent"/></g>`;
@@ -945,6 +992,24 @@ function pcard(r,cur,pm,idx,tot){
   const head=cur?`<span>이번 달 · 새 계획</span><span>${idx}/${tot}</span>`:`<span>${nth}개월째 이어가는 중</span><span>${escH(String(r['정한 달']).replace('-','.'))} 시작</span>`;
   return `<article class="pc ${st} ${cls}${JUSTDONE===r.id?' pop':''}"><div class="pt">${head}</div><div class="ti">${escH(r['할 일'])}</div>${kpi}${st==='done'?'<div class="stamp">DONE</div>':''}<div class="st">${btn('완료','done')}${btn('진행중','partial')}${btn('미이행','todo')}${reason}${cont}</div>${wb}${who}<div class="bar"><i style="width:${prog}%"></i></div></article>`;
 }
+
+let ACTS={};
+const NUM=['①','②','③','④','⑤'];
+function actionCards(d){
+  const A=ACTS[d.id]; if(!A||!A.length) return '';
+  const tag=SAMPLE?'가상의 예시':'';
+  if(d.id==='salon'){
+    const card=(a,i)=>{ const p=(a.k||'').split(' · '); const who=p[0]||'', when=p[1]||'', met=p.slice(2).join(' · ');
+      return `<article class="act"><span class="no">${i+1}</span><h4>${escH(a.t)}</h4>${a.w?`<p class="why">${escH(a.w)}</p>`:''}<dl><dt>누가</dt><dd>${escH(who)}</dd><dt>언제</dt><dd>${escH(when)}</dd><dt>확인 지표</dt><dd>${escH(met)}</dd></dl></article>`; };
+    const top=A.slice(0,3).map(card).join(''), rest=A.slice(3).map((a,i)=>card(a,i+3)).join('');
+    const rows=LIST.filter(x=>x.id!=='salon'&&(ACTS[x.id]||[]).length).map(x=>`<li><button type="button" data-actgo="${x.id}"><b>${escH(x.name)}</b><span>${ACTS[x.id].map((a,i)=>NUM[i]+' '+escH(a.t)).join('  ·  ')}</span></button></li>`).join('');
+    return `<section class="acts"><h3>지점 핵심 과제<small>${tag||'연간분석 리포트(대표자용) 기준'}</small></h3><div class="act-grid">${top}</div>${rest?`<details class="act-more"><summary>나머지 ${A.length-3}개 더 보기</summary><div class="act-grid">${rest}</div></details>`:''}${rows?`<h3 class="sub">디자이너별 이번에 할 일<small>이름을 누르면 그 디자이너 화면으로 이동</small></h3><ul class="act-list">${rows}</ul>`:''}</section>`;
+  }
+  const cards=A.map((a,i)=>`<article class="act"><span class="no">${NUM[i]||i+1}</span><h4>${escH(a.t)}</h4><dl><dt>언제</dt><dd>${escH(a.w||'')}</dd><dt>확인 지표</dt><dd>${escH(a.k||'')}</dd></dl></article>`).join('');
+  return `<section class="acts"><h3>이번에 할 일<small>${tag||'연말분석 리포트 기준 · 읽는 용도'}</small></h3><div class="act-grid">${cards}</div></section>`;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-actgo]'); if(!b) return; const i=LIST.findIndex(x=>x.id===b.dataset.actgo); if(i<0) return; closeDetail(); setTimeout(()=>openDetail(i),620); });
+
 function planCards(d){ return '';
   if(PROWS===null) return `<div class="pboard"><div><div class="psec">액션플랜</div><div class="pempty">${PERR||'액션플랜을 불러오는 중입니다.'}</div></div></div>`;
   const pm=planMonths(), id=idAlias(d.id);
@@ -1051,10 +1116,14 @@ function countUp(root){
     el.textContent=f(0); requestAnimationFrame(stp);
   });
 }
+const moveNote=d=>MOVES[d.id]?`<p class="note mv"><b>지점 이동</b> · ${escH(MOVES[d.id])}</p>`:'';
+const repBtns=d=>{ const r=REPS[d.id]; if(!r) return ''; const sal=d.id==='salon';
+  return '<div class="rep-wrap">'+(r.a?`<button class="rep-btn" type="button" data-rep="${r.a}" data-name="${escH(d.name)}${sal?' · 연간분석 리포트 (대표자용)':' · 연말분석 리포트'}">${sal?'연간분석 리포트 보기':'연말분석 리포트 보기'}</button>`:'')+(r.b?`<button class="rep-btn sec" type="button" data-rep="${r.b}" data-name="${escH(d.name)} · 이번에 할 일">이번에 할 일 보기</button>`:'')+'</div>'; };
 function renderPanel(d,anim){
   const panel=$('#dpanel');
   anim=!!anim&&!reduce;
   panel.classList.toggle('anim',anim); setAcc(panel,(FRM[LIST.indexOf(d)]||{}).mood);
+  if(d.nodata){ panel.innerHTML='<p class="note" style="text-align:center;padding:70px 10px;font-size:14px">'+escH(d.name)+' 님은 매니저로 매출 집계 대상이 아니어서 보여 드릴 숫자가 없습니다.</p>'; return; }
   CW=Math.max(innerWidth<900?Math.max(640,MONTHS.length*34+120):300, Math.floor(panel.clientWidth-38)||760);
   const s=d.series, D=derived(s), n=MONTHS.length, last=LI, prev=LI-1;
   const g=k=>MONTHS.map((_,i)=>(s[k]||[])[i]||0);
@@ -1085,10 +1154,11 @@ function renderPanel(d,anim){
   if(LP){ CHD.pper={kind:'line',all:LP}; CH.pper={series:LP,unit:'만',total:false,dec:1}; }
 
   panel.innerHTML=`
-    ${ins.greet}${ins.badges}
+    ${ins.greet}${ins.badges}${moveNote(d)}
     <div class="cards">${cards}</div>${estbar}
+    ${actionCards(d)}
     ${bottle(d,D)}
-    ${planCards(d)}
+    ${planCards(d)}${repBtns(d)}
     <div class="charts">
       <div class="chart"><h3>시술매출<small>단위: 만원</small></h3><p>현장결제 + 선불회원권 차감 · 막대 위 숫자는 합계, 노란 점선은 기간 내 최대</p>${sxw('treat')}${legend('treat',T)}<div class="tip" id="tip-treat"></div></div>
       ${D.hasPay?`<div class="chart"><h3>결제매출<small>단위: 만원</small></h3><p>현장결제 + 선불회원 판매 + 점판 · 막대 위 숫자는 합계, 노란 점선은 기간 내 최대</p>${sxw('pay')}${legend('pay',P)}<div class="tip" id="tip-pay"></div></div>`:''}
@@ -1096,7 +1166,7 @@ function renderPanel(d,anim){
       <div class="chart"><h3>시술매출 명단가<small>단위: 만원</small></h3><p>시술매출 ÷ 고객 수 · 고객 1명이 한 달 동안 시술에 쓴 평균 금액 · 고객 구분별과 합계</p>${sxw('per')}${legend('per',L)}<div class="tip" id="tip-per"></div></div>
       ${LP?`<div class="chart"><h3>결제매출 명단가<small>단위: 만원</small></h3><p>결제매출 ÷ 고객 수 · 선불 판매와 점판을 포함한 고객 1명당 평균 결제 금액 · 고객 구분별과 합계</p>${sxw('pper')}${legend('pper',LP)}<div class="tip" id="tip-pper"></div></div>`:''}
     </div>
-    <p class="note">${SAMPLE?'※ 화면의 숫자는 가상으로 만든 확인용 예시이며 실제 아미유헤어의 내용이 아닙니다. 월 표시는 방문한 날의 달을 기준으로 매번 바뀝니다.<br>':'※ 2025년 1월~2026년 11월 마감 집계 기준이며(12월은 12/15까지 실적에 요일별 가중치로 예상한 값), 최대치는 이 기간 안에서의 최대입니다. 디자이너 입사 전 달은 비워 둡니다.<br>'}시술매출 명단가 = 시술매출 ÷ 고객 수(중복 제외), 결제매출 명단가 = 결제매출 ÷ 결제 자료의 고객 수. 구분별 명단가는 구분별 매출 ÷ 구분별 고객 수입니다. 선불 사용 비중 = 선불회원권 차감 ÷ 시술매출입니다. 프레임 테두리 색은 시술매출·결제매출·고객 수를 직전 3개월 평균과 비교한 결과입니다(평균 +2% 초과 상승, -2% 미만 하강).</p>`;
+    <p class="note">${SAMPLE?'※ 화면의 숫자는 가상으로 만든 확인용 예시이며 실제 아미유헤어의 내용이 아닙니다. 월 표시는 방문한 날의 달을 기준으로 매번 바뀝니다.<br>':'※ 2025년 1월~2026년 11월 마감 집계 기준이며(12월은 12/15까지 실적에 요일별 가중치로 예상한 값), 최대치는 이 기간 안에서의 최대입니다. 디자이너 입사 전 달은 비워 둡니다. 지점을 옮긴 디자이너는 이전 지점 실적을 합산해 한 곳에서 보여 드리며, 지점 합계에는 선택안함·타점대체 등 담당자 미지정 매출도 포함됩니다. 손님 구분은 신규에 포함했습니다.<br>'}시술매출 명단가 = 시술매출 ÷ 고객 수(중복 제외), 결제매출 명단가 = 결제매출 ÷ 결제 자료의 고객 수. 구분별 명단가는 구분별 매출 ÷ 구분별 고객 수입니다. 선불 사용 비중 = 선불회원권 차감 ÷ 시술매출입니다. 프레임 테두리 색은 시술매출·결제매출·고객 수를 직전 3개월 평균과 비교한 결과입니다(평균 +2% 초과 상승, -2% 미만 하강).</p>`;
   dframe.classList.remove('rec'); void dframe.offsetWidth;
   if(anim){ countUp(panel); if(rec.T||rec.P||rec.C) dframe.classList.add('rec'); }
   bindTips();
@@ -1146,7 +1216,7 @@ function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createE
 async function decryptBytes(buf,pin){
   const u=new Uint8Array(buf), salt=u.slice(0,16), iv=u.slice(16,28), ct=u.slice(28);
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct));
 }
 function repClose(){
@@ -1156,7 +1226,7 @@ function repClose(){
   if(repDoc){ try{repDoc.destroy();}catch(e){} repDoc=null; }
   document.body.style.overflow='';
 }
-async function repOpen(id,name){
+async function repOpen(file,name){
   let v=document.getElementById('repv');
   if(!v){
     v=document.createElement('div'); v.id='repv';
@@ -1165,13 +1235,13 @@ async function repOpen(id,name){
     v.addEventListener('dragstart',e=>e.preventDefault());
     document.body.appendChild(v);
   }
-  const body=v.querySelector('.body'); v.querySelector('b').textContent=name+' · 상세 분석';
+  const body=v.querySelector('.body'); v.querySelector('b').textContent=name;
   body.innerHTML='<div class="msg">불러오는 중입니다…</div>'; v.classList.add('on'); document.body.style.overflow='hidden';
   const tok=++repTok;
   try{
     if(!PDFJS){ await loadScript('pdf.min.js'); PDFJS=window.pdfjsLib; PDFJS.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'; }
-    const r=await fetch('urban-report-'+id+'.enc',{cache:'no-store'}); if(!r.ok) throw new Error('nofile');
-    const bytes=await decryptBytes(await r.arrayBuffer(),PINV);
+    const r=await fetch(file,{cache:'no-store'}); if(!r.ok) throw new Error('nofile');
+    const bytes=await decryptBytes(await r.arrayBuffer(),PINS[AB]);
     if(tok!==repTok) return;
     const doc=await PDFJS.getDocument({data:bytes}).promise; repDoc=doc;
     body.innerHTML='';
