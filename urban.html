@@ -348,6 +348,7 @@ html.t-nt *{transition:none!important}
 }
 @media (prefers-reduced-motion:reduce){.hint .bar{animation:none}.d-panel{transition:none}.pin.err input{animation:none}}
 
+.hsub{display:inline-block;margin-top:4px;font-size:12px;font-weight:500;color:var(--muted);line-height:1.5}
 .estbar{margin:2px 0 14px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);background:rgba(255,255,255,.04);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px}
 .estbar b{font-weight:800;color:var(--gold)}
 .estbar strong{font-weight:800}
@@ -868,38 +869,47 @@ document.addEventListener('change',e=>{
   if(t.dataset&&t.dataset.act==='cont') planSave(t.dataset.id,{'이어가기':t.value});
 });
 function insights(d,D,rec){
-  const n=MONTHS.length,l=LI,p=LI-1,g=k=>(d.series[k]||[]);
-  const mm=mLabel(MONTHS[l]);
+  const l=LI, E=(EST.size&&ESTI)?MONTHS.length-1:null, z=E!=null?E:l, p=z-1, g=k=>(d.series[k]||[]);
+  const mm=mLabel(MONTHS[z]), m11=mLabel(MONTHS[l]), ex=E!=null?' 예상':'';
   const who=d.id==='salon'?'우리 살롱':(d.title==='부원장'?d.name+' 부원장님':d.name+' 님');
-  const isMax=a=>{ const v=a[l]; return v>0&&v>=Math.max(...a.slice(0,LI+1)); };
+  const isMax=a=>{ const v=a[z]; return v>0&&v>=Math.max(...a.slice(0,LI+1)); };
   const perRec=isMax(D.per), newRec=isMax(g('newC')), preRec=isMax(g('prepaidSale')), refRec=isMax(g('referralC')), retRec=isMax(g('returnC'));
-  const t=D.treat, a3=[t[l-3],t[l-2],t[l-1]].filter(x=>x>0), b3=a3.length?a3.reduce((x,y)=>x+y,0)/a3.length:0, up=b3>0?(t[l]-b3)/b3*100:0;
-  const streak=l>=3&&t[l]>t[p]&&t[p]>t[l-2]&&t[l-2]>t[l-3]&&t[l-3]>0;
+  const tRec=isMax(D.treat), pRec=!!D.pay&&isMax(D.pay), cRec=isMax(D.cust);
+  const t=D.treat, a3=[t[z-3],t[z-2],t[z-1]].filter(x=>x>0), b3=a3.length?a3.reduce((x,y)=>x+y,0)/a3.length:0, up=b3>0?(t[z]-b3)/b3*100:0;
+  const streak=z>=3&&t[z]>t[p]&&t[p]>t[z-2]&&t[z-2]>t[z-3]&&t[z-3]>0;
+  const sfx=E!=null?'(예상)':'';
   const B=[];
-  if(rec.T) B.push(['시술매출 최고 기록',1]);
-  if(rec.P) B.push(['결제매출 최고 기록',1]);
-  if(rec.C) B.push(['고객 수 최고 기록',1]);
-  if(perRec) B.push(['명단가 최고 기록',1]);
-  if(preRec) B.push(['선불 판매 최고 기록',1]);
-  if(newRec) B.push(['신규 고객 최다',1]);
-  if(refRec) B.push(['소개 고객 최다',1]);
-  if(retRec) B.push(['재방 고객 최다',1]);
-  if(streak) B.push(['3개월 연속 성장',0]);
+  if(tRec) B.push(['가장 반짝이는 달'+sfx,1]);
+  if(pRec) B.push(['가장 풍성한 달'+sfx,1]);
+  if(cRec) B.push(['가장 많은 인연'+sfx,1]);
+  if(perRec) B.push(['한 분 한 분의 가치'+sfx,1]);
+  if(preRec) B.push(['가장 깊은 믿음'+sfx,1]);
+  if(newRec) B.push(['새 인연이 가장 많은 달'+sfx,1]);
+  if(refRec) B.push(['마음이 이어진 달'+sfx,1]);
+  if(retRec) B.push(['다시 찾아 주신 마음'+sfx,1]);
+  if(streak) B.push(['석 달째 피어나는 중'+sfx,0]);
   if(PROWS&&d.id!=='salon'){ const pm=planMonths(); if(pm.last){ const dn=PROWS.filter(r=>r['대상']===idAlias(d.id)&&r['정한 달']===pm.last&&r['상태']==='완료').length; if(dn>=3) B.push(['지난달 액션플랜 '+dn+'개 완료',0]); } }
+  const tv=fmt(t[z])+'만', cv=fmt(D.cust[z])+'명';
   let text;
-  if(rec.T) text=mm+'은 시술매출 최고 기록을 새로 쓴 달이에요';
-  else if(rec.C) text=mm+'은 손님이 가장 많이 찾아온 달이에요';
-  else if(rec.P) text=mm+'은 결제매출 최고 기록을 쓴 달이에요';
-  else if(preRec) text=mm+'은 선불회원권 판매가 가장 많았던 달이에요';
-  else if(newRec) text=mm+'은 새 손님이 가장 많이 오신 달이에요';
-  else if(perRec) text=mm+'은 손님 한 분당 시술금액이 가장 높았던 달이에요';
-  else if(refRec) text=mm+'은 소개로 오신 손님이 가장 많았던 달이에요';
-  else if(streak) text=mm+'까지 시술매출이 3개월 연속 늘었어요';
-  else if(up>=3) text=mm+'은 시술매출이 최근 3개월 평균보다 '+fmt1(up)+'% 늘어난 달이에요';
-  else if(up<=-3&&g('returnC')[l]>0) text=mm+'은 숨 고르는 달이었어요. 그래도 재방문 손님 '+fmt(g('returnC')[l])+'분이 다시 찾아 주셨어요';
-  else if(g('returnC')[l]>0) text=mm+'은 재방문 손님 '+fmt(g('returnC')[l])+'분이 다시 찾아 주신 달이에요';
-  else text=mm+'도 한 걸음씩 쌓아 가고 있어요';
-  return {greet:`<div class="hello"><span class="spark">✦</span><span>${escH(who)}, ${escH(text)}</span></div>`,
+  if(E!=null){
+    if(tRec) text=mm+'은 가장 반짝이는 달이 될 것 같아요. 시술매출 약 '+tv+', 한 해 동안 쌓아 온 시간이 숫자로 피어나고 있어요';
+    else if(cRec) text=mm+'은 가장 많은 분들이 찾아와 주실 것 같아요. 약 '+cv+', 그만큼 믿고 찾아 주시는 분들이 많아졌다는 뜻이에요';
+    else if(pRec) text=mm+'은 가장 풍성한 결제의 달이 될 것 같아요. 한 해의 정성이 가득 담겨 돌아오고 있어요';
+    else if(preRec) text=mm+'은 믿음이 가장 깊어지는 달이 될 것 같아요. 선불회원권을 선택해 주신 마음이 가장 많아요';
+    else if(newRec) text=mm+'은 새 인연이 가장 많이 찾아오는 달이 될 것 같아요. 처음 만나는 설렘이 가득해요';
+    else if(perRec) text=mm+'은 한 분 한 분과 더 깊이 만나는 달이 될 것 같아요. 손님 한 분당 시술금액이 가장 높아요';
+    else if(refRec) text=mm+'은 마음이 이어져 소개로 오시는 분이 가장 많은 달이 될 것 같아요';
+    else if(streak) text=mm+'까지 석 달째 조용히, 그러나 꾸준히 피어나고 있어요';
+    else if(up>=3) text=mm+'은 최근 석 달보다 약 '+fmt1(up)+'% 더 따뜻하게 차오를 것 같아요. 약 '+tv+', 한 걸음씩 쌓은 마음이 닿고 있어요';
+    else if(up>-3) text=mm+'도 지난 석 달처럼 차분하고 단단한 흐름이에요. 약 '+tv+', 꾸준함이 가장 큰 힘이에요';
+    else text=mm+'은 지금 흐름대로면 약 '+tv+'으로 마감될 것 같아요. 숨을 고르는 겨울도 괜찮아요. 남은 날들에 한 분 한 분 정성을 더하면 분명 따뜻하게 닿을 거예요. 늘 응원하고 있어요';
+  } else {
+    if(tRec) text=mm+'은 시술매출 최고 기록을 새로 쓴 달이에요';
+    else if(up>=3) text=mm+'은 시술매출이 최근 3개월 평균보다 '+fmt1(up)+'% 늘어난 달이에요';
+    else text=mm+'도 한 걸음씩 쌓아 가고 있어요';
+  }
+  const sub=E!=null?`<small class="hsub">${m11} ${fmt(t[l])}만으로 마무리한 마음이 → ${mm} 약 ${tv}으로 이어지고 있어요 · ${ESTI.asof}까지의 걸음에 남은 영업일을 요일별로 더한 예상이에요</small>`:'';
+  return {greet:`<div class="hello"><span class="spark">✦</span><span>${escH(who)}, ${escH(text)}${sub?'<br>'+sub:''}</span></div>`,
     badges:B.length?`<div class="badges">${B.slice(0,6).map(b=>`<span class="bdg${b[1]?' hot':''}"><i>${b[1]?'★':'✦'}</i>${escH(b[0])}</span>`).join('')}</div>`:''};
 }
 function bottle(d,D){
