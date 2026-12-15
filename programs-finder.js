@@ -14,6 +14,16 @@
     for(var k in map){ if(!byId[k])return; }
     sec.setAttribute('data-finder','1');
 
+    /* 구독형 카드에 샘플 대시보드 링크 */
+    try{
+      var sa=byId.sub.querySelector('a[href^="/subscription"]');
+      if(sa&&!byId.sub.querySelector('a[href="/sample"]')){
+        var l=document.createElement('a'); l.href='/sample'; l.textContent='샘플 대시보드 보기 →';
+        l.setAttribute('style','color:#F0509E;font-weight:700;font-size:15px');
+        sa.parentNode.appendChild(l);
+      }
+    }catch(e){}
+
     var SIT=[
       ['open','신규 오픈을 준비해요'],
       ['stall','매출이 정체되어 있어요'],

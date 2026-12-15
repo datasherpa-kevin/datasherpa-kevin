@@ -1,6 +1,6 @@
 /* DataSherpa intro — scroll-driven (움직임은 스크롤할 때만) */
 (function(){
-  try{var f=document.createElement('script');f.src='programs-finder.js?v=1';f.defer=true;(document.head||document.documentElement).appendChild(f);}catch(e){}
+  try{var f=document.createElement('script');f.src='programs-finder.js?v=2';f.defer=true;(document.head||document.documentElement).appendChild(f);}catch(e){}
 })();
 (function(){
   // 크리스마스 시즌(2026-12-01 ~ 12-31)에는 크리스마스 인트로를 보여주고, 이후에는 아래 기존 인트로로 자동 복귀
