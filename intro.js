@@ -3,6 +3,15 @@
   try{var f=document.createElement('script');f.src='programs-finder.js?v=1';f.defer=true;(document.head||document.documentElement).appendChild(f);}catch(e){}
 })();
 (function(){
+  // 크리스마스 시즌(2026-12-01 ~ 12-31)에는 크리스마스 인트로를 보여주고, 이후에는 아래 기존 인트로로 자동 복귀
+  try{
+    var nd=new Date();
+    if(nd>=new Date(2026,11,1)&&nd<new Date(2027,0,1)){
+      if(sessionStorage.getItem('ds-xmas-seen')==='1') return;
+      var xs=document.createElement('script'); xs.src='xmas-intro.js?v=1'; (document.head||document.documentElement).appendChild(xs);
+      return;
+    }
+  }catch(e){}
   var KEY='ds-intro-seen';
   try{ if(sessionStorage.getItem(KEY)==='1') return; }catch(e){}
   var de=document.documentElement;
