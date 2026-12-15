@@ -489,7 +489,12 @@ pins.forEach((el,i)=>{
 try{ if(sessionStorage.getItem('urban-ok')==='1'&&sessionStorage.getItem('urban-k')){ PINV=sessionStorage.getItem('urban-k'); unlockUI(); } else setTimeout(()=>pins[0].focus(),50); }catch(e){ setTimeout(()=>pins[0].focus(),50); }
 
 /* ---------------- 데이터 ---------------- */
+/* 연말 한정 이미지: 2027-01-01(한국시간)부터 자동으로 원래 이미지로 돌아갑니다 */
+const XMAS_UNTIL=new Date('2027-01-01T00:00:00+09:00');
+const XMAS_ON=()=>new Date()<XMAS_UNTIL;
+const XMAS_IMG={jiwon:'urban-xmas-jiwon.jpg',jiyu:'urban-xmas-jiyu.jpg',hyesu:'urban-xmas-hyesu.jpg',mingyeong:'urban-xmas-mingyeong.jpg'};
 function build(data){
+  if(XMAS_ON()) (data.designers||[]).forEach(d=>{ if(XMAS_IMG[d.id]) d.img=XMAS_IMG[d.id]; });
   MONTHS=data.months; EST=new Set(data.est||[]); ESTI=data.estInfo||null; LI=MONTHS.length-1; while(LI>0&&EST.has(MONTHS[LI])) LI--; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null;
   const total=data.salon||(()=>{ const t={}; KEYS.forEach(k=>t[k]=MONTHS.map((_,i)=>data.designers.reduce((a,d)=>a+((d.series[k]||[])[i]||0),0))); return t; })();
   LIST=[{...SALON,series:total},...data.designers];
