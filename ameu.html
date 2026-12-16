@@ -527,7 +527,7 @@ function build(data){
   MONTHS=data.months; EST=new Set(data.est||[]); ESTI=data.estInfo||null; LI=MONTHS.length-1; while(LI>0&&EST.has(MONTHS[LI])) LI--; SAMPLE=data.sample!==false; PLANS=data.plans||{}; PLANM=data.planMonths||{last:'',cur:''}; LIFE=data.lifetime||{}; PLANAPI=data.plansApi||null; MOVES=data.moves||{}; REPS=data.reports||{}; ACTS=data.actions||{};
   const total=data.salon||(()=>{ const t={}; KEYS.forEach(k=>t[k]=MONTHS.map((_,i)=>data.designers.reduce((a,d)=>a+((d.series[k]||[])[i]||0),0))); return t; })();
   LIST=[{...SALON,series:total},...data.designers];
-  if(SAMPLE) LIST.forEach(x=>{ const v=SAMPLE_TYPES[x.id]; if(!x.type&&v){ x.type=v[0]; if(v[1]) x.type2=v[1]; } });
+  if(SAMPLE) LIST.forEach(x=>{ const v=SAMPLE_TYPES[x.id]; if(!x.type&&v){ x.type=v[0]; if(v.length>1) x.type2=v.slice(1); } });
   $('#sampleTag').hidden=!SAMPLE;
 }
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -1011,7 +1011,8 @@ function pcard(r,cur,pm,idx,tot){
 
 const TYPES={'앞장형':{c:'#F0509E',d:'먼저 나서서 이끌고 결단이 빠름',m:'객단가 · 신규 고객 수'},'분위기형':{c:'#FBBF24',d:'손님과 금방 친해지고 분위기를 띄움',m:'소개율 · 입소문'},'단골형':{c:'#2DD4BF',d:'손님 곁을 오래 지키고 꾸준히 챙김',m:'재방문율'},'꼼꼼형':{c:'#A78BFA',d:'정확하게 확인하고 근거로 설명함',m:'기록 · 제안 정확도'}};
 const tyCol=d=>(TYPES[d.type]||{}).c||'#9AA0B4';
-const typeTag=d=>{ const t=TYPES[d.type]; if(!t) return ''; const t2=TYPES[d.type2]; return `<div class="tytag">${d.id==='salon'?'<span>점장님 영업성향</span>':''}<i style="background:${t.c}"></i><b>${d.type}</b>${t2?`<i style="background:${t2.c}"></i><b>${d.type2}</b>`:''}<span>${t.d} · 보는 숫자: ${t.m}${t2?' / 함께 가진 성향: '+t2.d:''}</span></div>`; };
+const tySubs=d=>Array.isArray(d.type2)?d.type2:(d.type2?[d.type2]:[]);
+const typeTag=d=>{ const t=TYPES[d.type]; if(!t) return ''; const sb=tySubs(d).filter(k=>TYPES[k]); return `<div class="tytag">${d.id==='salon'?'<span>점장님 영업성향</span>':''}<i style="background:${t.c}"></i><b>${d.type}</b>${sb.map(k=>`<i style="background:${TYPES[k].c}"></i><b>${k}</b>`).join('')}<span>${t.d} · 보는 숫자: ${t.m}${sb.length?' / 함께 가진 성향: '+sb.map(k=>TYPES[k].d).join(' · '):''}</span></div>`; };
 function typeMap(d){
   if(d.id!=='salon') return '';
   const a=Math.max(0,LI-2), n=LI-a+1;
@@ -1030,12 +1031,11 @@ function typeMap(d){
   pts.forEach(p=>{ p.x=X(p.nx); p.y=Y(p.rx); });
   for(let it=0;it<60;it++) for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){ const a=pts[i],b=pts[j]; let dx=b.x-a.x, dy=b.y-a.y, dd=Math.hypot(dx,dy); if(dd<50){ if(dd<.01){dx=1;dy=0;dd=1;} const m=(50-dd)/2; a.x-=dx/dd*m; a.y-=dy/dd*m; b.x+=dx/dd*m; b.y+=dy/dd*m; } }
   pts.forEach(p=>{ p.cx=Math.min(W-R-24,Math.max(L+24,p.x)); p.cy=Math.min(H-B-30,Math.max(T+24,p.y)); });
-  Object.keys(TYPES).forEach(k=>{ const m=pts.filter(p=>p.d.type===k); if(!m.length) return; const xs=m.map(p=>p.cx), ys=m.map(p=>p.cy); const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys); const c=TYPES[k].c, ex=(x1-x0)/2+48, ey=(y1-y0)/2+52, zx=(x0+x1)/2, zy=(y0+y1)/2+4;
-    g+=`<ellipse cx="${zx}" cy="${zy}" rx="${ex}" ry="${ey}" fill="${c}" fill-opacity=".13" stroke="${c}" stroke-opacity=".5" stroke-dasharray="5 4"/><text x="${zx}" y="${Math.max(T+10,zy-ey-5)}" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:${c}">${k} 구역</text>`; });
-  pts.forEach((p,i)=>{ const cx=p.cx, cy=p.cy, r=21, col=tyCol(p.d), R2=r+3, c2=(TYPES[p.d.type2]||{}).c;
-    g+=`<g data-actgo="${p.d.id}"><title>${escH(p.d.name)}${p.d.type?' · '+p.d.type:''}${p.d.type2?' + '+p.d.type2:''} · 신규 ${p.nx.toFixed(1)}명 · 재방 ${p.rx.toFixed(1)}명</title><clipPath id="tmc${i}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R2}" fill="${col}"/>${c2?`<path d="M ${cx} ${cy-R2} A ${R2} ${R2} 0 0 0 ${cx} ${cy+R2} Z" fill="${c2}"/>`:''}<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1b1730"/><image href="${escH(p.d.img)}" x="${cx-r*1.3}" y="${cy-r*1.05}" width="${r*2.6}" height="${r*2.6*1.55}" preserveAspectRatio="xMidYMin slice" clip-path="url(#tmc${i})"/><text x="${cx}" y="${cy+r+16}" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink)">${escH(p.d.name)}</text></g>`; });
+  pts.forEach((p,i)=>{ const cx=p.cx, cy=p.cy, r=21, col=tyCol(p.d), R2=r+3, subs=tySubs(p.d).map(k=>(TYPES[k]||{}).c).filter(Boolean), nseg=subs.length+1;
+    const wedge=subs.map((c,q)=>{ const a0=2*Math.PI*(q+1)/nseg, a1=2*Math.PI*(q+2)/nseg, X0=cx+R2*Math.sin(a0), Y0=cy-R2*Math.cos(a0), X1=cx+R2*Math.sin(a1), Y1=cy-R2*Math.cos(a1); return `<path d="M ${cx} ${cy} L ${X0.toFixed(2)} ${Y0.toFixed(2)} A ${R2} ${R2} 0 ${(a1-a0)>Math.PI?1:0} 1 ${X1.toFixed(2)} ${Y1.toFixed(2)} Z" fill="${c}"/>`; }).join('');
+    g+=`<g data-actgo="${p.d.id}"><title>${escH(p.d.name)}${p.d.type?' · '+p.d.type:''}${tySubs(p.d).map(k=>' + '+k).join('')} · 신규 ${p.nx.toFixed(1)}명 · 재방 ${p.rx.toFixed(1)}명</title><clipPath id="tmc${i}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R2}" fill="${col}"/>${wedge}<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1b1730"/><image href="${escH(p.d.img)}" x="${cx-r*1.3}" y="${cy-r*1.05}" width="${r*2.6}" height="${r*2.6*1.55}" preserveAspectRatio="xMidYMin slice" clip-path="url(#tmc${i})"/><text x="${cx}" y="${cy+r+16}" text-anchor="middle" style="font-size:11.5px;font-weight:800;fill:var(--ink)">${escH(p.d.name)}</text></g>`; });
   const lg=Object.entries(TYPES).map(([k,t])=>`<div><i style="background:${t.c}"></i><div><b>${k}</b> <span>${t.d}</span></div></div>`).join('');
-  return `<section class="tymap"><h3>영업 지도<small style="font-size:11.5px;font-weight:600;color:var(--muted);margin-left:8px">${mLabel(MONTHS[a])}~${mLabel(MONTHS[LI])} 3개월 평균${SAMPLE?' · 가상의 예시':''}</small></h3><p>가로는 새 손님, 세로는 다시 오신 손님입니다. 겹치는 캐릭터는 살짝 떨어뜨려 그렸습니다. 점선은 지점 평균입니다. 옅은 색 구역은 같은 주 타입끼리 묶은 것이고, 원 테두리가 두 색이면 함께 가진 보조 타입이 있다는 뜻입니다. 캐릭터를 누르면 그 디자이너 화면으로 이동합니다.</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="신규 고객 수와 재방 고객 수로 본 디자이너 영업 지도">${g}</svg><div class="tylg">${lg}</div></section>`;
+  return `<section class="tymap"><h3>영업 지도<small style="font-size:11.5px;font-weight:600;color:var(--muted);margin-left:8px">${mLabel(MONTHS[a])}~${mLabel(MONTHS[LI])} 3개월 평균${SAMPLE?' · 가상의 예시':''}</small></h3><p>가로는 새 손님, 세로는 다시 오신 손님입니다. 겹치는 캐릭터는 살짝 떨어뜨려 그렸습니다. 점선은 지점 평균입니다. 원 테두리 색은 영업성향이고, 여러 색으로 나뉘어 있으면 주 타입과 함께 가진 보조 타입을 모두 나타냅니다. 캐릭터를 누르면 그 디자이너 화면으로 이동합니다.</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="신규 고객 수와 재방 고객 수로 본 디자이너 영업 지도">${g}</svg><div class="tylg">${lg}</div></section>`;
 }
 const SAMPLE_TYPES={};
 
@@ -1105,36 +1105,38 @@ function insights(d,D,rec){
   const streak=z>=3&&t[z]>t[p]&&t[p]>t[z-2]&&t[z-2]>t[z-3]&&t[z-3]>0;
   const sfx=E!=null?'(예상)':'';
   const B=[];
-  if(tRec) B.push(['가장 반짝이는 달'+sfx,1]);
-  if(pRec) B.push(['가장 풍성한 달'+sfx,1]);
-  if(cRec) B.push(['가장 많은 인연'+sfx,1]);
-  if(perRec) B.push(['한 분 한 분의 가치'+sfx,1]);
-  if(preRec) B.push(['가장 깊은 믿음'+sfx,1]);
-  if(newRec) B.push(['새 인연이 가장 많은 달'+sfx,1]);
-  if(refRec) B.push(['마음이 이어진 달'+sfx,1]);
-  if(retRec) B.push(['다시 찾아 주신 마음'+sfx,1]);
-  if(streak) B.push(['석 달째 피어나는 중'+sfx,0]);
+  if(tRec) B.push(['시술매출 최고 기록'+sfx,1]);
+  if(pRec) B.push(['결제매출 최고 기록'+sfx,1]);
+  if(cRec) B.push(['고객 수 최고 기록'+sfx,1]);
+  if(perRec) B.push(['명단가 최고 기록'+sfx,1]);
+  if(preRec) B.push(['선불 판매 최고 기록'+sfx,1]);
+  if(newRec) B.push(['신규 고객 최다'+sfx,1]);
+  if(refRec) B.push(['소개 고객 최다'+sfx,1]);
+  if(retRec) B.push(['재방 고객 최다'+sfx,1]);
+  if(streak) B.push(['시술매출 3개월 연속 증가'+sfx,0]);
   if(PROWS&&d.id!=='salon'){ const pm=planMonths(); if(pm.last){ const dn=PROWS.filter(r=>r['대상']===idAlias(d.id)&&r['정한 달']===pm.last&&r['상태']==='완료').length; if(dn>=3) B.push(['지난달 액션플랜 '+dn+'개 완료',0]); } }
   const tv=fmt(t[z])+'만', cv=fmt(D.cust[z])+'명';
   let text;
+  const rk=(what,tail)=>mm+' '+what+tail;
   if(E!=null){
-    if(tRec) text=mm+'은 가장 반짝이는 달이 될 것 같아요. 시술매출 약 '+tv+', 한 해 동안 쌓아 온 시간이 숫자로 피어나고 있어요';
-    else if(cRec) text=mm+'은 가장 많은 분들이 찾아와 주실 것 같아요. 약 '+cv+', 그만큼 믿고 찾아 주시는 분들이 많아졌다는 뜻이에요';
-    else if(pRec) text=mm+'은 가장 풍성한 결제의 달이 될 것 같아요. 한 해의 정성이 가득 담겨 돌아오고 있어요';
-    else if(preRec) text=mm+'은 믿음이 가장 깊어지는 달이 될 것 같아요. 선불회원권을 선택해 주신 마음이 가장 많아요';
-    else if(newRec) text=mm+'은 새 인연이 가장 많이 찾아오는 달이 될 것 같아요. 처음 만나는 설렘이 가득해요';
-    else if(perRec) text=mm+'은 한 분 한 분과 더 깊이 만나는 달이 될 것 같아요. 손님 한 분당 시술금액이 가장 높아요';
-    else if(refRec) text=mm+'은 마음이 이어져 소개로 오시는 분이 가장 많은 달이 될 것 같아요';
-    else if(streak) text=mm+'까지 석 달째 조용히, 그러나 꾸준히 피어나고 있어요';
-    else if(up>=3) text=mm+'은 최근 석 달보다 약 '+fmt1(up)+'% 더 따뜻하게 차오를 것 같아요. 약 '+tv+', 한 걸음씩 쌓은 마음이 닿고 있어요';
-    else if(up>-3) text=mm+'도 지난 석 달처럼 차분하고 단단한 흐름이에요. 약 '+tv+', 꾸준함이 가장 큰 힘이에요';
-    else text=mm+'은 지금 흐름대로면 약 '+tv+'으로 마감될 것 같아요. 숨을 고르는 겨울도 괜찮아요. 남은 날들에 한 분 한 분 정성을 더하면 분명 따뜻하게 닿을 거예요. 늘 응원하고 있어요';
+    if(tRec) text=mm+' 시술매출은 약 '+tv+'으로, 지금까지 기록 중 가장 높을 것으로 예상돼요';
+    else if(cRec) text=mm+' 고객 수는 약 '+cv+'으로, 지금까지 기록 중 가장 많을 것으로 예상돼요';
+    else if(pRec) text=mm+' 결제매출이 지금까지 기록 중 가장 높을 것으로 예상돼요';
+    else if(preRec) text=mm+' 선불 판매가 지금까지 기록 중 가장 많을 것으로 예상돼요';
+    else if(newRec) text=mm+' 신규 고객이 지금까지 기록 중 가장 많을 것으로 예상돼요';
+    else if(perRec) text=mm+' 명단가(손님 1명당 평균 시술금액)가 지금까지 기록 중 가장 높을 것으로 예상돼요';
+    else if(refRec) text=mm+' 소개로 오시는 고객이 지금까지 기록 중 가장 많을 것으로 예상돼요';
+    else if(streak) text=mm+'까지 시술매출이 3개월 연속 늘고 있어요';
+    else if(up>=3) text=mm+' 시술매출은 약 '+tv+'으로, 최근 3개월 평균보다 약 '+fmt1(up)+'% 높을 것으로 예상돼요';
+    else if(up>-3) text=mm+' 시술매출은 약 '+tv+'으로, 최근 3개월 평균과 비슷할 것으로 예상돼요';
+    else text=mm+' 시술매출은 약 '+tv+'으로, 최근 3개월 평균보다 약 '+fmt1(-up)+'% 낮을 것으로 예상돼요';
   } else {
-    if(tRec) text=mm+'은 시술매출 최고 기록을 새로 쓴 달이에요';
-    else if(up>=3) text=mm+'은 시술매출이 최근 3개월 평균보다 '+fmt1(up)+'% 늘어난 달이에요';
-    else text=mm+'도 한 걸음씩 쌓아 가고 있어요';
+    if(tRec) text=mm+' 시술매출은 지금까지 기록 중 가장 높아요 ('+tv+')';
+    else if(up>=3) text=mm+' 시술매출은 최근 3개월 평균보다 '+fmt1(up)+'% 높아요 ('+tv+')';
+    else if(up>-3) text=mm+' 시술매출은 최근 3개월 평균과 비슷해요 ('+tv+')';
+    else text=mm+' 시술매출은 최근 3개월 평균보다 '+fmt1(-up)+'% 낮아요 ('+tv+')';
   }
-  const sub=E!=null?`<small class="hsub">${m11} ${fmt(t[l])}만으로 마무리한 마음이 → ${mm} 약 ${tv}으로 이어지고 있어요 · ${ESTI.asof}까지의 걸음에 남은 영업일을 요일별로 더한 예상이에요</small>`:'';
+  const sub=E!=null?`<small class="hsub">${m11} 시술매출 ${fmt(t[l])}만 → ${mm} 약 ${tv} · ${ESTI.asof}까지의 실적에 남은 영업일을 요일별로 더한 예상이에요</small>`:'';
   return {greet:`<div class="hello"><span class="spark">✦</span><span>${escH(who)}, ${escH(text)}${sub?'<br>'+sub:''}</span></div>`,
     badges:B.length?`<div class="badges">${B.slice(0,6).map(b=>`<span class="bdg${b[1]?' hot':''}"><i>${b[1]?'★':'✦'}</i>${escH(b[0])}</span>`).join('')}</div>`:''};
 }
