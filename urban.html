@@ -864,7 +864,7 @@ function chartSvg(id){
 }
 const yfix=id=>`<svg class="yfix" width="${M.l}" height="${H}" viewBox="0 0 ${M.l} ${H}" aria-hidden="true"><rect width="${M.l}" height="${H}" style="fill:var(--surface)"/><g class="axis">${(CHD[id].yt||[]).map(t=>`<text x="${M.l-7}" y="${t[0]+3.5}" text-anchor="end">${t[1]}</text>`).join('')}</g></svg>`;
 const sxw=id=>`<div class="sxw"><div class="sx">${chartSvg(id)}</div>${yfix(id)}</div>`;
-function scrollEnd(){ if(innerWidth<900) document.querySelectorAll('.sx').forEach(e=>{ e.scrollLeft=e.scrollWidth; }); }
+function scrollEnd(){ if(innerWidth<900) document.querySelectorAll('.sx,.pi-sc').forEach(e=>{ e.scrollLeft=e.scrollWidth; }); }
 
 let CH={};
 
