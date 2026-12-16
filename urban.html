@@ -392,7 +392,7 @@ html.t-nt *{transition:none!important}
 .pi-sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:620px){.pi-sc svg{min-width:760px}}
 .pi-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--soft)}
-.pi-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pi-t{cursor:pointer;user-select:none;padding:2px 6px;margin:-2px -6px;border-radius:6px}.pi-t:hover{background:rgba(127,127,127,.12)}.pi-t.off{opacity:.4;text-decoration:line-through}.pi-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media(max-width:900px){.pi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.pi-grid{grid-template-columns:1fr}}
 .pi-c small u{text-decoration:none;font-size:10.5px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);margin-left:4px;color:var(--soft)}
@@ -848,9 +848,9 @@ function multiLine(id,series){
     pts.forEach((p,i)=>{ if(!p) return; const e=EST.has(MONTHS[i]); s+=`<circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${sr.bold?3.6:2.4}" fill="${(sr.bold||e)?'var(--surface)':sr.c}" stroke="${sr.c}" stroke-width="${(sr.bold||e)?2:0}"/>`; });
     if(sr.bold && n<=14) pts.forEach((p,i)=>{ if(p) s+=`<text class="tot" x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="middle">${fmt1(sr.v[i])}</text>`; });
   });
-  const ends=series.map(sr=>{ let li=-1; sr.v.forEach((v,i)=>{ if(v>0&&i<=LI) li=i; }); return li<0?null:{sr,li,y:py(sr.v[li])}; }).filter(Boolean).sort((a,b)=>a.y-b.y);
+  const ends=series.map(sr=>{ let li=-1; const EI=(EST.size&&ESTI)?MONTHS.length-1:LI; sr.v.forEach((v,i)=>{ if(v>0&&i<=EI) li=i; }); return li<0?null:{sr,li,y:py(sr.v[li])}; }).filter(Boolean).sort((a,b)=>a.y-b.y);
   for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<13) ends[i].y=ends[i-1].y+13;
-  ends.forEach(e=>{ s+=`<text x="${(px(n-1)+14).toFixed(1)}" y="${(e.y+4).toFixed(1)}" font-size="11" font-weight="700" fill="${e.sr.c}">${e.sr.n} ${fmt1(e.sr.v[e.li])}</text>`; });
+  ends.forEach(e=>{ s+=`<text x="${(px(n-1)+14).toFixed(1)}" y="${(e.y+4).toFixed(1)}" font-size="11" font-weight="700" fill="${e.sr.c}">${e.sr.n} ${e.li>LI?'≈':''}${fmt1(e.sr.v[e.li])}</text>`; });
   for(let i=0;i<n;i++) s+=`<g class="col" data-i="${i}"><rect x="${(M.l+bw*i).toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${ih}" fill="transparent"/></g>`;
   return s+'</svg>';
 }
@@ -1012,6 +1012,9 @@ function bottle(d,D){
     <p>시술매출 중 선불회원권에서 차감된 비율이에요.${avg?` 최근 6개월 평균은 ${fmt1(avg)}%예요. ${v>=avg?'평소보다 선불 손님이 더 많이 다녀가셨어요.':'평소보다 현장결제 손님이 조금 더 많았어요.'}`:''}</p>
     <div class="bt-mini">${mini}</div></div></div>`;
 }
+let PIHID=new Set(), PIR=null; /* 선불 그래프 범례로 숨긴 항목: 'sale'(판매) / 'use'(차감) */
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('.pi-lg [data-pi]'); if(!t||!PIR) return; const k=t.dataset.pi; if(PIHID.has(k)) PIHID.delete(k); else if(!PIHID.size) PIHID.add(k); else return; PIR(); });
+document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.pi-lg [data-pi]')){ e.preventDefault(); e.target.click(); } });
 function prepaidPanel(d,D){
   if(!D.hasPay) return '';
   const sa=d.series.prepaidSale||[], us=d.series.prepaidUse||[], l=LI, E=(EST.size&&MONTHS.length-1>l)?MONTHS.length-1:null;
@@ -1028,13 +1031,13 @@ function prepaidPanel(d,D){
   for(let v=0;v<=top+1e-9;v+=nice){ g+=`<line x1="${L0}" y1="${Y(v)}" x2="${W-R0}" y2="${Y(v)}" stroke="currentColor" stroke-opacity="${v?'.12':'.35'}"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">${fmt(v)}</text>`; }
   g+=`<text x="${L0-6}" y="18" text-anchor="end" style="font-size:10px;fill:var(--muted)">차액</text>`;
   ids.forEach((m,i)=>{ const isE=(m===E), cx=L0+gw*(i+.5), a=sa[m]||0, b=us[m]||0, ix=b>0?Math.round(a/b*100):null, df=a-b, dc=Math.round(df)>0?'#F472B6':Math.round(df)<0?'#2DD4BF':'var(--muted)';
-    const fs=v=>v>=1000?8.5:9.5, op=isE?' fill-opacity=".45" stroke-dasharray="3 2" stroke-width="1.2"':'';
-    g+=`<text x="${cx}" y="18" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${dc}">${sg(df)}</text><rect x="${cx-bw-1}" y="${Y(a)}" width="${bw}" height="${Math.max(0,H-B0-Y(a))}" rx="2" fill="#F472B6"${isE?' stroke="#F472B6"':''}${op}/><rect x="${cx+1}" y="${Y(b)}" width="${bw}" height="${Math.max(0,H-B0-Y(b))}" rx="2" fill="#2DD4BF"${isE?' stroke="#2DD4BF"':''}${op}/>`
-     +(a>0?`<text x="${cx-bw/2-1}" y="${Y(a)-4}" text-anchor="middle" style="font-size:${fs(a)}px;font-weight:700;fill:var(--ink)">${fmt(a)}</text>`:'')+(b>0?`<text x="${cx+bw/2+1}" y="${Y(b)-4}" text-anchor="middle" style="font-size:${fs(b)}px;font-weight:700;fill:var(--ink)">${fmt(b)}</text>`:'')
+    const hs=PIHID.has('sale'), hu=PIHID.has('use'), fs=v=>v>=1000?8.5:9.5, op=isE?' fill-opacity=".45" stroke-dasharray="3 2" stroke-width="1.2"':'';
+    g+=`<text x="${cx}" y="18" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${dc}">${sg(df)}</text><rect${hs?' display="none"':''} x="${cx-bw-1}" y="${Y(a)}" width="${bw}" height="${Math.max(0,H-B0-Y(a))}" rx="2" fill="#F472B6"${isE?' stroke="#F472B6"':''}${op}/><rect${hu?' display="none"':''} x="${cx+1}" y="${Y(b)}" width="${bw}" height="${Math.max(0,H-B0-Y(b))}" rx="2" fill="#2DD4BF"${isE?' stroke="#2DD4BF"':''}${op}/>`
+     +(a>0&&!hs?`<text x="${cx-bw/2-1}" y="${Y(a)-4}" text-anchor="middle" style="font-size:${fs(a)}px;font-weight:700;fill:var(--ink)">${fmt(a)}</text>`:'')+(b>0&&!hu?`<text x="${cx+bw/2+1}" y="${Y(b)-4}" text-anchor="middle" style="font-size:${fs(b)}px;font-weight:700;fill:var(--ink)">${fmt(b)}</text>`:'')
      +`<text x="${cx}" y="${H-B0+15}" text-anchor="middle" style="font-size:10.5px;fill:${m===l||isE?'var(--ink)':'var(--muted)'};font-weight:${m===l||isE?800:500}">${+MONTHS[m].slice(5)}월${isE?' 예상':''}</text><text x="${cx}" y="${H-B0+31}" text-anchor="middle" style="font-size:10px;fill:${ix==null?'var(--muted)':ix>=110?'#F472B6':ix<90?'#2DD4BF':'var(--soft)'};font-weight:700">${ix==null?'-':ix}${isE&&ix!=null?'*':''}</text>`; });
   g+=`<text x="${L0-6}" y="${H-B0+31}" text-anchor="end" style="font-size:10px;fill:var(--muted)">지수</text>`;
   const cards=(E!=null?card('이번 달 예상 ('+mLabel(MONTHS[E])+')',E,E,'예상')+card('지난달 ('+mLabel(MONTHS[l])+')',l,l,''):card('이번 달 ('+mLabel(MONTHS[l])+')',l,l,'')+card('지난달 ('+mLabel(MONTHS[l-1]||'')+')',l-1,l-1,''))+card('최근 3개월',l-2,l,'마감 기준')+card('최근 '+n+'개월',l-n+1,l,'마감 기준');
-  return `<section class="pi"><h3>선불 판매와 사용<small>${mLabel(MONTHS[st])}~${mLabel(MONTHS[l])} 마감${E!=null?' + '+mLabel(MONTHS[E])+' 예상':''} · 단위: 만원</small></h3><p>선불지수 = 선불 판매 ÷ 선불 사용 × 100 입니다. 100보다 크면 판매가 사용보다 많아 선불이 쌓이고, 작으면 쌓아 둔 선불을 쓰고 있다는 뜻입니다. 3개월·12개월 지수는 마감된 달만 계산합니다.</p><div class="pi-grid">${cards}</div><div class="pi-sc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 선불 판매와 선불 사용, 차액, 선불지수">${g}</svg></div><div class="pi-lg"><span><i style="background:#F472B6"></i>선불 판매 (회원권·정액권)</span><span><i style="background:#2DD4BF"></i>선불 사용 (차감)</span><span>맨 위 숫자 = 판매 − 사용 차액 · 막대 아래 숫자 = 그 달의 선불지수${E!=null?' · 점선 막대와 *는 예상값':''}</span></div></section>`;
+  return `<section class="pi"><h3>선불 판매와 사용<small>${mLabel(MONTHS[st])}~${mLabel(MONTHS[l])} 마감${E!=null?' + '+mLabel(MONTHS[E])+' 예상':''} · 단위: 만원</small></h3><p>선불지수 = 선불 판매 ÷ 선불 사용 × 100 입니다. 100보다 크면 판매가 사용보다 많아 선불이 쌓이고, 작으면 쌓아 둔 선불을 쓰고 있다는 뜻입니다. 3개월·12개월 지수는 마감된 달만 계산합니다.</p><div class="pi-grid">${cards}</div><div class="pi-sc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 선불 판매와 선불 사용, 차액, 선불지수">${g}</svg></div><div class="pi-lg"><span class="pi-t${PIHID.has('sale')?' off':''}" data-pi="sale" role="button" tabindex="0" title="누르면 그래프에서 켜고 끕니다"><i style="background:#F472B6"></i>선불 판매 (회원권·정액권)</span><span class="pi-t${PIHID.has('use')?' off':''}" data-pi="use" role="button" tabindex="0" title="누르면 그래프에서 켜고 끕니다"><i style="background:#2DD4BF"></i>선불 사용 (차감)</span><span>맨 위 숫자 = 판매 − 사용 차액 · 막대 아래 숫자 = 그 달의 선불지수${E!=null?' · 점선 막대와 *는 예상값':''}</span></div></section>`;
 }
 
 function countUp(root){
@@ -1065,6 +1068,7 @@ function renderPanel(d,anim){
     crd('명단가',D.per[last],1,'만',delta(D.per[last],D.per[prev]),'',false)
   ].join('');
   const ins=insights(d,D,rec);
+  PIR=()=>{ const el=panel.querySelector('.pi'); if(el){ el.outerHTML=prepaidPanel(d,D); scrollEnd(); } };
   let estbar='';
   if(EST.size&&ESTI){ const e=MONTHS.length-1, dl=(a,b)=>b?`<em class="${a>=b?'up':'down'}">${a>=b?'▲':'▼'} ${Math.abs((a-b)/b*100).toFixed(1)}%</em>`:'';
     estbar=`<div class="estbar"><b>${mLabel(MONTHS[e])} 마감 예상</b><span>시술매출 <strong>${fmt(D.treat[e])}만</strong> ${dl(D.treat[e],D.treat[last])}</span>${D.hasPay?`<span>결제매출 <strong>${fmt(D.pay[e])}만</strong> ${dl(D.pay[e],D.pay[last])}</span>`:''}<span>고객 수 <strong>${fmt(D.cust[e])}명</strong> ${dl(D.cust[e],D.cust[last])}</span><span>명단가 <strong>${fmt1(D.per[e])}만</strong> ${dl(D.per[e],D.per[last])}</span>${D.hasPP?`<span>결제 명단가 <strong>${fmt1(D.pper[e])}만</strong> ${dl(D.pper[e],D.pper[last])}</span>`:''}<small>${ESTI.asof}까지 실적 + 남은 영업일을 요일별 가중치로 예상 · 전월 대비는 ${mLabel(MONTHS[last])} 마감 기준 · 그래프의 점선·'예'는 예상값</small></div>`; }
