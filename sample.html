@@ -261,10 +261,10 @@ html.t-nt *{transition:none!important}
 .bt-info strong{display:block;margin-top:4px;font:800 40px/1.1 var(--num);letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .bt-info em{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;font-weight:600}
 .bt-info p{margin-top:8px;font-size:12.5px;line-height:1.65;color:var(--soft);font-weight:300}
-.bt-mini{display:flex;gap:8px;align-items:flex-end;height:54px;margin-top:12px}
+.bt-mini{display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:12px}
 .bt-mini div{flex:1;max-width:38px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;font:600 10px var(--num);color:var(--muted)}
-.bt-mini i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:var(--line)}
-.bt-mini div.on i{background:linear-gradient(var(--a1),var(--a2))}
+.bt-mini u{position:relative;display:block;width:100%;height:34px;border-radius:4px;background:rgba(127,127,127,.1);overflow:hidden;text-decoration:none}.bt-mini u i{position:absolute;left:0;right:0;bottom:0;display:block;border-radius:0;background:rgba(127,127,127,.42)}.bt-mini u b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 10px var(--num);color:var(--ink);font-variant-numeric:tabular-nums}.bt-mini div.est u{border:1.5px dashed var(--a1);background:transparent}.bt-mini div.est u i{opacity:.55}
+.bt-mini div.on u i{background:linear-gradient(var(--a1),var(--a2))}
 .bt-mini div.on{color:var(--ink)}
 
 /* 액션플랜 카드 */
@@ -1086,17 +1086,17 @@ function insights(d,D,rec){
 }
 function bottle(d,D){
   if(!D.hasPay) return '';
-  const n=MONTHS.length,l=LI,p=LI-1,u=d.series.prepaidUse||[];
+  const n=MONTHS.length,l=LI,E=(EST.size&&MONTHS.length-1>LI)?MONTHS.length-1:null,z=E!=null?E:l,p=z-1,u=d.series.prepaidUse||[];
   const pct=MONTHS.map((_,i)=>D.treat[i]>0?(u[i]||0)/D.treat[i]*100:0);
-  const v=pct[l], dl=v-pct[p];
-  const past=pct.slice(Math.max(0,l-6),l).filter(x=>x>0), avg=past.length?past.reduce((a,b)=>a+b,0)/past.length:0;
+  const v=pct[z], dl=v-pct[p];
+  const past=pct.slice(Math.max(0,z-6),z).filter(x=>x>0), avg=past.length?past.reduce((a,b)=>a+b,0)/past.length:0;
   const wy=(188-146*Math.min(100,v)/100).toFixed(1);
   const BODY='M48 6H72V16Q72 21 69 25L66 29V42Q86 48 90 72V164Q90 188 66 188H54Q30 188 30 164V72Q34 48 54 42V29L51 25Q48 21 48 16Z';
   const W='M0 0q15 -7 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V160H0Z';
-  const six=pct.slice(Math.max(0,l-5),l+1), mx=Math.max(...six,1);
-  const mini=six.map((x,k)=>{ const mi=Math.max(0,l-5)+k; return `<div class="${mi===l?'on':''}"><i style="height:${Math.max(3,Math.round(x/mx*34))}px"></i><span>${+MONTHS[mi].slice(5)}월</span></div>`; }).join('');
+  const i0=Math.max(0,z-6), nf=x=>x>=10?String(Math.round(x)):(x>0?x.toFixed(1):'0');
+  const mini=pct.slice(i0,z+1).map((x,k)=>{ const mi=i0+k, on=mi===z; return `<div class="${on?'on':''}${on&&E!=null?' est':''}"><u><i style="height:${Math.min(100,x).toFixed(1)}%"></i><b>${nf(x)}</b></u><span>${+MONTHS[mi].slice(5)}월${on&&E!=null?' 예상':''}</span></div>`; }).join('');
   return `<div class="viz"><div class="bt"><svg viewBox="0 0 120 190" aria-hidden="true"><defs><clipPath id="bclip"><path d="${BODY}"/></clipPath><linearGradient id="bwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a2)"/><stop offset="1" stop-color="var(--a1)"/></linearGradient></defs><path class="glass" d="${BODY}"/><g clip-path="url(#bclip)"><g class="water" style="--y:${wy}px"><g class="wv2"><path d="${W}" transform="translate(0,3)" fill="url(#bwater)"/></g><g class="wv"><path d="${W}" transform="translate(-60,0)" fill="url(#bwater)"/></g><circle class="bub" cx="52" cy="70" r="2.4"/><circle class="bub" cx="70" cy="95" r="1.7" style="animation-delay:1.3s"/><circle class="bub" cx="61" cy="110" r="2.8" style="animation-delay:2.4s"/></g></g><path class="hl" d="M37 82V150"/></svg></div>
-    <div class="bt-info"><small>선불 사용 비중 · ${mLabel(MONTHS[l])}</small><strong class="cu" data-v="${v.toFixed(2)}" data-d="1" data-s="%">${fmt1(v)}%</strong><em class="${dl>=0?'up':'down'}">${dl>=0?'▲':'▼'} ${Math.abs(dl).toFixed(1)}%p <span style="color:var(--muted);font-weight:500">전월 대비</span></em>
+    <div class="bt-info"><small>선불 사용 비중 · ${mLabel(MONTHS[z])}${E!=null?' 예상':''}</small><strong class="cu" data-v="${v.toFixed(2)}" data-d="1" data-s="%" data-p="${E!=null?'≈':''}">${E!=null?'≈':''}${fmt1(v)}%</strong><em class="${dl>=0?'up':'down'}">${dl>=0?'▲':'▼'} ${Math.abs(dl).toFixed(1)}%p <span style="color:var(--muted);font-weight:500">전월 대비</span></em>
     <p>시술매출 중 선불회원권에서 차감된 비율이에요.${avg?` 최근 6개월 평균은 ${fmt1(avg)}%예요. ${v>=avg?'평소보다 선불 손님이 더 많이 다녀가셨어요.':'평소보다 현장결제 손님이 조금 더 많았어요.'}`:''}</p>
     <div class="bt-mini">${mini}</div></div></div>`;
 }
@@ -1131,7 +1131,7 @@ function prepaidPanel(d,D){
 function countUp(root){
   root.querySelectorAll('.cu').forEach(el=>{
     const v=+el.dataset.v, dec=+el.dataset.d||0, suf=el.dataset.s||'', t0=performance.now(), dur=1000;
-    const f=x=>(dec?fmt1(x):fmt(x))+suf;
+    const pre=el.dataset.p||'', f=x=>pre+(dec?fmt1(x):fmt(x))+suf;
     const stp=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=f(v*e); if(k<1) requestAnimationFrame(stp); else el.textContent=f(v); };
     el.textContent=f(0); requestAnimationFrame(stp);
   });
