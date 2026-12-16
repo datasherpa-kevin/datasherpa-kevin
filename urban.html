@@ -558,6 +558,9 @@ function derived(s){
   const hasPP=!!(s.pUniq&&s.pUniq.some(v=>v));
   const pper=hasPP?MONTHS.map((_,i)=>g('pUniq',i)?pay[i]/g('pUniq',i):0):null;
   const psegPer=hasPP?SEG.map(x=>{ const ck=x.k==='newC'?'pNewC':x.k==='returnC'?'pReturnC':x.k==='replaceC'?'pReplaceC':'pReferralC', rk=x.r==='revNew'?'pRevNew':x.r==='revReturn'?'pRevReturn':x.r==='revReplace'?'pRevReplace':'pRevReferral'; return MONTHS.map((_,i)=>g(ck,i)?g(rk,i)/g(ck,i):0); }):null;
+  /* 12월 같은 예상월: 매출은 FS배, 인원은 FC배로 늘려 예상하므로 비율(명단가)은 FC/FS로 되돌려 '현재까지의 명단가'와 같게 맞춥니다 */
+  const adj=(ESTI&&ESTI.fs&&ESTI.fc)?ESTI.fc/ESTI.fs:1;
+  if(adj!==1) MONTHS.forEach((m,i)=>{ if(!EST.has(m)) return; per[i]*=adj; if(pper) pper[i]*=adj; segPer.forEach(a=>{a[i]*=adj}); if(psegPer) psegPer.forEach(a=>{a[i]*=adj}); });
   return {treat,pay,cust,per,segPer,hasPay,hasPP,pper,psegPer};
 }
 
@@ -1064,7 +1067,7 @@ function renderPanel(d,anim){
   const ins=insights(d,D,rec);
   let estbar='';
   if(EST.size&&ESTI){ const e=MONTHS.length-1, dl=(a,b)=>b?`<em class="${a>=b?'up':'down'}">${a>=b?'▲':'▼'} ${Math.abs((a-b)/b*100).toFixed(1)}%</em>`:'';
-    estbar=`<div class="estbar"><b>${mLabel(MONTHS[e])} 마감 예상</b><span>시술매출 <strong>${fmt(D.treat[e])}만</strong> ${dl(D.treat[e],D.treat[last])}</span>${D.hasPay?`<span>결제매출 <strong>${fmt(D.pay[e])}만</strong> ${dl(D.pay[e],D.pay[last])}</span>`:''}<span>고객 수 <strong>${fmt(D.cust[e])}명</strong> ${dl(D.cust[e],D.cust[last])}</span><small>${ESTI.asof}까지 실적 + 남은 영업일을 요일별 가중치로 예상 · 전월 대비는 ${mLabel(MONTHS[last])} 마감 기준 · 그래프의 점선·'예'는 예상값</small></div>`; }
+    estbar=`<div class="estbar"><b>${mLabel(MONTHS[e])} 마감 예상</b><span>시술매출 <strong>${fmt(D.treat[e])}만</strong> ${dl(D.treat[e],D.treat[last])}</span>${D.hasPay?`<span>결제매출 <strong>${fmt(D.pay[e])}만</strong> ${dl(D.pay[e],D.pay[last])}</span>`:''}<span>고객 수 <strong>${fmt(D.cust[e])}명</strong> ${dl(D.cust[e],D.cust[last])}</span><span>명단가 <strong>${fmt1(D.per[e])}만</strong> ${dl(D.per[e],D.per[last])}</span>${D.hasPP?`<span>결제 명단가 <strong>${fmt1(D.pper[e])}만</strong> ${dl(D.pper[e],D.pper[last])}</span>`:''}<small>${ESTI.asof}까지 실적 + 남은 영업일을 요일별 가중치로 예상 · 전월 대비는 ${mLabel(MONTHS[last])} 마감 기준 · 그래프의 점선·'예'는 예상값</small></div>`; }
 
   const T=D.hasPay?[{n:'현장결제',c:'#A78BFA',v:g('onsite')},{n:'선불회원권 차감',c:'#F472B6',v:g('prepaidUse')}]:[{n:'시술매출',c:'#A78BFA',v:g('treat')}];
   const P=[{n:'현장결제',c:'#A78BFA',v:g('onsite')},{n:'선불회원 판매',c:'#F472B6',v:g('prepaidSale')},{n:'점판',c:'#FBBF24',v:g('retail')}];
