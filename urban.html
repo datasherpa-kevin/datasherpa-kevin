@@ -381,7 +381,7 @@ html.t-nt *{transition:none!important}
 .pi h3{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.3px}
 .pi h3 small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:8px}
 .pi>p{margin:0 0 10px;font-size:12px;line-height:1.55;color:var(--soft)}
-.pi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.pi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .pi-c{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:flex;flex-direction:column;gap:3px}
 .pi-c small{font-size:11.5px;font-weight:700;color:var(--muted)}
 .pi-c strong{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
@@ -393,7 +393,9 @@ html.t-nt *{transition:none!important}
 @media(max-width:620px){.pi-sc svg{min-width:760px}}
 .pi-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11.5px;color:var(--soft)}
 .pi-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:900px){.pi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.pi-grid{grid-template-columns:1fr}}
+.pi-c small u{text-decoration:none;font-size:10.5px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);margin-left:4px;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -1009,27 +1011,27 @@ function bottle(d,D){
 }
 function prepaidPanel(d,D){
   if(!D.hasPay) return '';
-  const sa=d.series.prepaidSale||[], us=d.series.prepaidUse||[], l=LI;
+  const sa=d.series.prepaidSale||[], us=d.series.prepaidUse||[], l=LI, E=(EST.size&&MONTHS.length-1>l)?MONTHS.length-1:null;
   if(!sa.some(v=>v>0)&&!us.some(v=>v>0)) return '';
-  const sum=(a,n)=>{ let t=0; for(let i=Math.max(0,l-n+1);i<=l;i++) t+=a[i]||0; return t; };
-  const idx=n=>{ const u=sum(us,n); return u>0?sum(sa,n)/u*100:null; };
+  const sumR=(a,i0,i1)=>{ let t=0; for(let i=Math.max(0,i0);i<=i1;i++) t+=a[i]||0; return t; };
   const sg=v=>(Math.round(v)>0?'+':Math.round(v)<0?'−':'')+fmt(Math.abs(v));
   const read=v=>v==null?['','-']:v>=110?['hi','판매가 더 많아 선불이 쌓이는 중']:v>=90?['mid','판매와 사용이 비슷한 수준']:['lo','쌓인 선불을 쓰는 중'];
-  const card=(t,n)=>{ const v=idx(n), r=read(v), ds=sum(sa,n), du=sum(us,n); return `<div class="pi-c"><small>${t}</small><strong>${v==null?'-':Math.round(v)}</strong><em class="${r[0]}">${r[1]}</em><span>판매 ${fmt(ds)}만 · 사용 ${fmt(du)}만 · 차액 ${sg(ds-du)}만</span></div>`; };
-  const n=Math.min(12,l+1), st=l-n+1, W=760, H=290, L0=46, R0=10, T0=50, B0=58;
-  const mxr=Math.max(1,...sa.slice(st,l+1),...us.slice(st,l+1)), step=Math.pow(10,Math.floor(Math.log10(mxr/3))), nice=[1,2,2.5,5,10].map(k=>k*step).find(k=>mxr/k<=4)||step*10, top=Math.ceil(mxr/nice)*nice;
-  const Y=v=>H-B0-v/top*(H-T0-B0), gw=(W-L0-R0)/n, bw=Math.min(24,gw*.4);
+  const card=(t,i0,i1,tag)=>{ const ds=sumR(sa,i0,i1), du=sumR(us,i0,i1), v=du>0?ds/du*100:null, r=read(v); return `<div class="pi-c"><small>${t}${tag?` <u>${tag}</u>`:''}</small><strong>${v==null?'-':Math.round(v)}</strong><em class="${r[0]}">${r[1]}</em><span>판매 ${fmt(ds)}만 · 사용 ${fmt(du)}만 · 차액 ${sg(ds-du)}만</span></div>`; };
+  const n=Math.min(12,l+1), st=l-n+1, cnt=n+(E!=null?1:0), W=760, H=290, L0=46, R0=10, T0=50, B0=58;
+  const ids=[]; for(let m=st;m<=l;m++) ids.push(m); if(E!=null) ids.push(E);
+  const mxr=Math.max(1,...ids.map(m=>sa[m]||0),...ids.map(m=>us[m]||0)), step=Math.pow(10,Math.floor(Math.log10(mxr/3))), nice=[1,2,2.5,5,10].map(k=>k*step).find(k=>mxr/k<=4)||step*10, top=Math.ceil(mxr/nice)*nice;
+  const Y=v=>H-B0-v/top*(H-T0-B0), gw=(W-L0-R0)/cnt, bw=Math.min(24,gw*.4);
   let g='';
   for(let v=0;v<=top+1e-9;v+=nice){ g+=`<line x1="${L0}" y1="${Y(v)}" x2="${W-R0}" y2="${Y(v)}" stroke="currentColor" stroke-opacity="${v?'.12':'.35'}"/><text x="${L0-6}" y="${Y(v)+4}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">${fmt(v)}</text>`; }
   g+=`<text x="${L0-6}" y="18" text-anchor="end" style="font-size:10px;fill:var(--muted)">차액</text>`;
-  for(let i=0;i<n;i++){ const m=st+i, cx=L0+gw*(i+.5), a=sa[m]||0, b=us[m]||0, ix=b>0?Math.round(a/b*100):null, df=a-b, dc=Math.round(df)>0?'#F472B6':Math.round(df)<0?'#2DD4BF':'var(--muted)';
-    const fs=v=>v>=1000?8.5:9.5;
-    g+=`<text x="${cx}" y="18" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${dc}">${sg(df)}</text><rect x="${cx-bw-1}" y="${Y(a)}" width="${bw}" height="${Math.max(0,H-B0-Y(a))}" rx="2" fill="#F472B6"/><rect x="${cx+1}" y="${Y(b)}" width="${bw}" height="${Math.max(0,H-B0-Y(b))}" rx="2" fill="#2DD4BF"/>`
+  ids.forEach((m,i)=>{ const isE=(m===E), cx=L0+gw*(i+.5), a=sa[m]||0, b=us[m]||0, ix=b>0?Math.round(a/b*100):null, df=a-b, dc=Math.round(df)>0?'#F472B6':Math.round(df)<0?'#2DD4BF':'var(--muted)';
+    const fs=v=>v>=1000?8.5:9.5, op=isE?' fill-opacity=".45" stroke-dasharray="3 2" stroke-width="1.2"':'';
+    g+=`<text x="${cx}" y="18" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${dc}">${sg(df)}</text><rect x="${cx-bw-1}" y="${Y(a)}" width="${bw}" height="${Math.max(0,H-B0-Y(a))}" rx="2" fill="#F472B6"${isE?' stroke="#F472B6"':''}${op}/><rect x="${cx+1}" y="${Y(b)}" width="${bw}" height="${Math.max(0,H-B0-Y(b))}" rx="2" fill="#2DD4BF"${isE?' stroke="#2DD4BF"':''}${op}/>`
      +(a>0?`<text x="${cx-bw/2-1}" y="${Y(a)-4}" text-anchor="middle" style="font-size:${fs(a)}px;font-weight:700;fill:var(--ink)">${fmt(a)}</text>`:'')+(b>0?`<text x="${cx+bw/2+1}" y="${Y(b)-4}" text-anchor="middle" style="font-size:${fs(b)}px;font-weight:700;fill:var(--ink)">${fmt(b)}</text>`:'')
-     +`<text x="${cx}" y="${H-B0+15}" text-anchor="middle" style="font-size:10.5px;fill:${m===l?'var(--ink)':'var(--muted)'};font-weight:${m===l?800:500}">${+MONTHS[m].slice(5)}월</text><text x="${cx}" y="${H-B0+31}" text-anchor="middle" style="font-size:10px;fill:${ix==null?'var(--muted)':ix>=110?'#F472B6':ix<90?'#2DD4BF':'var(--soft)'};font-weight:700">${ix==null?'-':ix}</text>`; }
+     +`<text x="${cx}" y="${H-B0+15}" text-anchor="middle" style="font-size:10.5px;fill:${m===l||isE?'var(--ink)':'var(--muted)'};font-weight:${m===l||isE?800:500}">${+MONTHS[m].slice(5)}월${isE?' 예상':''}</text><text x="${cx}" y="${H-B0+31}" text-anchor="middle" style="font-size:10px;fill:${ix==null?'var(--muted)':ix>=110?'#F472B6':ix<90?'#2DD4BF':'var(--soft)'};font-weight:700">${ix==null?'-':ix}${isE&&ix!=null?'*':''}</text>`; });
   g+=`<text x="${L0-6}" y="${H-B0+31}" text-anchor="end" style="font-size:10px;fill:var(--muted)">지수</text>`;
-  const est=EST.has(MONTHS[MONTHS.length-1])?` · ${mLabel(MONTHS[MONTHS.length-1])}은 예상이라 제외`:'';
-  return `<section class="pi"><h3>선불 판매와 사용<small>${mLabel(MONTHS[st])}~${mLabel(MONTHS[l])}${est} · 단위: 만원</small></h3><p>선불지수 = 선불 판매 ÷ 선불 사용 × 100 입니다. 100보다 크면 판매가 사용보다 많아 선불이 쌓이고, 작으면 쌓아 둔 선불을 쓰고 있다는 뜻입니다.</p><div class="pi-grid">${card('이번 달 ('+mLabel(MONTHS[l])+')',1)}${card('최근 3개월',3)}${card('최근 '+n+'개월',n)}</div><div class="pi-sc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 선불 판매와 선불 사용, 차액, 선불지수">${g}</svg></div><div class="pi-lg"><span><i style="background:#F472B6"></i>선불 판매 (회원권·정액권)</span><span><i style="background:#2DD4BF"></i>선불 사용 (차감)</span><span>맨 위 숫자 = 판매 − 사용 차액 · 막대 아래 숫자 = 그 달의 선불지수</span></div></section>`;
+  const cards=(E!=null?card('이번 달 예상 ('+mLabel(MONTHS[E])+')',E,E,'예상')+card('지난달 ('+mLabel(MONTHS[l])+')',l,l,''):card('이번 달 ('+mLabel(MONTHS[l])+')',l,l,'')+card('지난달 ('+mLabel(MONTHS[l-1]||'')+')',l-1,l-1,''))+card('최근 3개월',l-2,l,'마감 기준')+card('최근 '+n+'개월',l-n+1,l,'마감 기준');
+  return `<section class="pi"><h3>선불 판매와 사용<small>${mLabel(MONTHS[st])}~${mLabel(MONTHS[l])} 마감${E!=null?' + '+mLabel(MONTHS[E])+' 예상':''} · 단위: 만원</small></h3><p>선불지수 = 선불 판매 ÷ 선불 사용 × 100 입니다. 100보다 크면 판매가 사용보다 많아 선불이 쌓이고, 작으면 쌓아 둔 선불을 쓰고 있다는 뜻입니다. 3개월·12개월 지수는 마감된 달만 계산합니다.</p><div class="pi-grid">${cards}</div><div class="pi-sc"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 선불 판매와 선불 사용, 차액, 선불지수">${g}</svg></div><div class="pi-lg"><span><i style="background:#F472B6"></i>선불 판매 (회원권·정액권)</span><span><i style="background:#2DD4BF"></i>선불 사용 (차감)</span><span>맨 위 숫자 = 판매 − 사용 차액 · 막대 아래 숫자 = 그 달의 선불지수${E!=null?' · 점선 막대와 *는 예상값':''}</span></div></section>`;
 }
 
 function countUp(root){
