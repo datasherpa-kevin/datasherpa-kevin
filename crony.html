@@ -568,7 +568,7 @@ function derived(s){
 }
 
 /* ---------------- 지점·디자이너 (가상 숫자는 열 때마다 '현재 달' 기준으로 새로 만듭니다) ---------------- */
-const BR=[{"id": "vog", "name": "보그헤어 롯데마트맥스 창원중앙점", "short": "보그헤어", "logo": "crony-logo-vog.svg", "asp": 1, "people": [["12", "안선미", "원장", 239, 1], ["10", "창민", "원장", 180, 1], ["09", "라온", "실장", 236, 1], ["16", "이슬", "실장", 230, 1], ["11", "제이콥", "디자이너", 219, 1], ["13", "라미", "디자이너", 247, 1], ["14", "현지", "디자이너", 193, 1], ["15", "연주", "디자이너", 214, 1]]}, {"id": "seomyeon", "name": "마제스티헤어 서면점", "short": "마제스티 서면", "logo": "crony-logo-seomyeon.svg", "asp": 1, "people": [["01", "안선미", "디자이너", 215, 1], ["02", "길", "부원장", 182, 1], ["03", "라엘", "디자이너", 233, 1], ["04", "안나", "디자이너", 207, 1], ["05", "혜민", "디자이너", 239, 1], ["06", "세인", "디자이너", 205, 1]]}, {"id": "changwon", "name": "마제스티 롯데백화점 창원점", "short": "마제스티 창원", "logo": "crony-logo-changwon.svg", "asp": 1, "people": [["07", "태호", "디자이너", 193, 1], ["08", "설아", "디자이너", 195, 1]]}];
+const BR=[{"id": "vog", "name": "보그헤어 롯데마트맥스 창원중앙점", "short": "보그헤어", "logo": "crony-logo-vog.svg", "asp": 1, "people": [["12", "안선미", "대표원장", 239, 1], ["10", "창민", "원장", 180, 1], ["09", "라온", "실장", 236, 1], ["16", "이슬", "실장", 230, 1], ["11", "제이콥", "디자이너", 219, 1], ["13", "라미", "디자이너", 247, 1], ["14", "현지", "디자이너", 193, 1], ["15", "연주", "디자이너", 214, 1]]}, {"id": "seomyeon", "name": "마제스티헤어 서면점", "short": "마제스티 서면", "logo": "crony-logo-seomyeon.svg", "asp": 1, "people": [["01", "안선미", "대표원장", 215, 1], ["02", "길", "부원장", 182, 1], ["03", "라엘", "디자이너", 233, 1], ["04", "안나", "디자이너", 207, 1], ["05", "혜민", "디자이너", 239, 1], ["06", "세인", "디자이너", 205, 1]]}, {"id": "changwon", "name": "마제스티 롯데백화점 창원점", "short": "마제스티 창원", "logo": "crony-logo-changwon.svg", "asp": 1, "people": [["07", "태호", "디자이너", 193, 1], ["08", "설아", "디자이너", 195, 1]]}];
 function rng(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const nz=(seed,k)=>rng(seed*7919+k*104729+13)();
 const PERIODS=(()=>{ const a=[]; for(let y=2025;y<=2026;y++) for(let m=1;m<=12;m++) a.push(y+'-'+String(m).padStart(2,'0')); return a; })();
@@ -785,7 +785,7 @@ function tick(now){
     geo[3+i]={cx:sx,cy:sy-h*sc/2,hw:w*sc/2,hh:h*sc/2,vis:(.4+.6*depth)*k,col:STARC[DAY?'day':'night'][FRMB[p.b][j+1].mood]};
   });
   starsDraw(now,geo,starA);
-  if(AB>=0&&fi!==fiLast&&introDone){ fiLast=fi; const x=FRM[fi+1]; $('#fxnote').innerHTML=LOCKED()?'':'별 하나는 '+mLabel(MONTHS[LI])+'에 찾아온 고객 한 분 · '+BR[AB].name+' <b>'+fmt(FRM[0].cust)+'</b>분 · '+LIST[fi+1].name+' <b>'+fmt(x.cust)+'</b>분'; }
+  if(AB>=0&&fi!==fiLast&&introDone){ fiLast=fi; const x=FRM[fi+1]; $('#fxnote').innerHTML=LOCKED()?'':'별 하나는 '+mLabel(MONTHS[LI])+'에 찾아온 고객 한 분 · '+BR[AB].name+' <b>'+fmt(FRM[0].cust)+'</b>분'+(LIST[fi+1].nodata?'':' · '+LIST[fi+1].name+' <b>'+fmt(x.cust)+'</b>분'); }
   if(AB<0&&introDone&&fiLast!==-2){ fiLast=-2; $('#fxnote').innerHTML='별 하나는 한 달 동안 찾아온 고객 한 분 · 지점 비밀번호를 넣으면 실제 숫자가 열립니다'; }
   if(pending!==null&&Math.abs(target-cur)<.6){ const i=pending; pending=null; openDetail(i+1); }
   requestAnimationFrame(tick);
@@ -1212,7 +1212,7 @@ function renderPanel(d,anim){
   const panel=$('#dpanel');
   anim=!!anim&&!reduce;
   panel.classList.toggle('anim',anim); setAcc(panel,(FRM[LIST.indexOf(d)]||{}).mood);
-  if(d.nodata){ panel.innerHTML='<p class="note" style="text-align:center;padding:70px 10px;font-size:14px">'+escH(d.name)+' 님은 매니저로 매출 집계 대상이 아니어서 보여 드릴 숫자가 없습니다.</p>'; return; }
+  if(d.nodata){ panel.innerHTML='<p class="note" style="text-align:center;padding:70px 10px;font-size:14px">'+escH(d.name)+' 님 이름으로 등록된 이 지점의 매출이 없어 보여 드릴 숫자가 없습니다.</p>'; return; }
   CW=Math.max(innerWidth<900?Math.max(640,MONTHS.length*34+120):300, Math.floor(panel.clientWidth-38)||760);
   const s=d.series, D=derived(s), n=MONTHS.length, last=LI, prev=LI-1;
   const g=k=>MONTHS.map((_,i)=>(s[k]||[])[i]||0);
