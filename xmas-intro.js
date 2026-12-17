@@ -67,18 +67,14 @@
       cx.globalAlpha=.55*fa; cx.strokeStyle='#B7C6DD'; cx.lineWidth=.9; cx.stroke(); }
     cx.globalAlpha=1;
     var mid=W/2;
-    // 1) 걸어 들어옴 + 변신
-    var walk=seg(t,300,3000), wx=(W+cw)+(mid-(W+cw))*eo3(walk);
-    var ph=(t-300)/1000*Math.PI*2*2.3, amp=walk>0&&walk<1?(1-seg(t,2500,3000)):0;
-    var bob=Math.abs(Math.sin(ph))*h*.04*amp, lean=Math.sin(ph)*.045*amp;
-    var m=seg(t,3500,4300), greet=Math.sin(Math.PI*seg(t,3000,3500))*.03;
-    var manSX=t<3500?1:(m<.5?1-ease(m/.5):0), santaSX=m<.5?0:ease((m-.5)/.5);
-    var idle=Math.sin(t/420)*h*.006;
-    if(t<3900&&walk>0){ shadow(wx,gy,cw*.38,fa); img(IM.man,wx,gy-bob,h,manSX,1+greet,lean,1); }
+    // 1) 평상복으로 서 있다가 → 따뜻한 빛이 퍼지며 산타로 바뀜
+    var m=seg(t,1700,3700), greet=0;
+    var swap=ease(seg(t,2400,3100)), idle=Math.sin(t/420)*h*.006;
+    if(t<3300){ shadow(mid,gy,cw*.38,fa*(1-swap)); img(IM.man,mid,gy-idle,h,1,1,0,fa*(1-swap)); }
     var jump=seg(t,6700,7100), crouch=t>=6500&&t<6700?Math.sin(Math.PI*seg(t,6500,6700))*.07:0;
     var jy=-Math.sin(Math.PI*jump)*h*.18;
-    if(t>=3900&&t<6900){ var sc=1+(m<1?0:0); shadow(mid,gy,cw*.38*(1+jy/h),1); img(IM.santa,mid,gy+jy-idle,h,santaSX,1-crouch+greet*0,0,1); }
-    burst(mid,gy-h*.5,h*.8,m,1);
+    if(t>=2300&&t<6900){ shadow(mid,gy,cw*.38*(1+jy/h),swap); img(IM.santa,mid,gy+jy-idle,h,1,1-crouch,0,swap); }
+    burst(mid,gy-h*.5,h*1.05,m,1);
     // 문구
     var mA=Math.min(seg(t,4400,4600),1-seg(t,6500,6950));
     if(mA>0&&IM.merry){ var mw=Math.min(W*.82,h*1.2), mh=mw*IM.merry.height/IM.merry.width, k=eb(seg(t,4400,5100)); var my=Math.max(mh*.55+H*.03, gy-h-mh*.5-H*.01);
