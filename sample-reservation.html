@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>모닝브리핑 · 예시 | 데이터셰르파</title>
+<link rel="icon" href="logo-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 폰 기준 한 열. 넓은 화면에서는 왼쪽 요약·확인 / 오른쪽 고객 타임라인 두 열. */
+:root{
+  --bg:#EEF2F7; --surface:#FFFFFF; --surface2:#F6F8FB; --ink:#142036; --muted:#5B6A80; --line:#DCE3EC;
+  --brand:#1F4FD8; --brand-ink:#FFFFFF; --brand-soft:#E3EBFD;
+  --new:#1F4FD8; --new-bg:#E3EBFD;
+  --few:#55657C; --few-bg:#E8EDF3;
+  --ok:#1E8A5A; --ok-bg:#DDF3E8;
+  --over:#B96A00; --over-bg:#FDEBCB;
+  --lost:#C73333; --lost-bg:#FBE0E0;
+  --swap:#6E49CF; --swap-bg:#EAE3FB;
+  --font:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1422; --surface:#142036; --surface2:#1A2942; --ink:#E9EEF6; --muted:#98A7BD; --line:#26364F;
+  --brand:#7C9CFF; --brand-ink:#0C1422; --brand-soft:#1D2D57;
+  --new:#8FAAFF; --new-bg:#1D2D57; --few:#A9B6C9; --few-bg:#24344D;
+  --ok:#5ED19B; --ok-bg:#16382B; --over:#F2B35A; --over-bg:#40300F;
+  --lost:#FF8A8A; --lost-bg:#4A1D1F; --swap:#B9A2FF; --swap-bg:#2E2352; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1422; --surface:#142036; --surface2:#1A2942; --ink:#E9EEF6; --muted:#98A7BD; --line:#26364F;
+  --brand:#7C9CFF; --brand-ink:#0C1422; --brand-soft:#1D2D57;
+  --new:#8FAAFF; --new-bg:#1D2D57; --few:#A9B6C9; --few-bg:#24344D;
+  --ok:#5ED19B; --ok-bg:#16382B; --over:#F2B35A; --over-bg:#40300F;
+  --lost:#FF8A8A; --lost-bg:#4A1D1F; --swap:#B9A2FF; --swap-bg:#2E2352; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto}
+.demo{margin:0 -16px;padding:6px 16px;background:var(--ink);color:var(--bg);font-size:12px;text-align:center;letter-spacing:.02em}
+header.top{padding:18px 0 10px}
+.date{font-size:13px;color:var(--muted)}
+h1{margin:2px 0 0;font-size:24px;line-height:1.25;font-weight:900;text-wrap:balance}
+.store{font-size:13px;color:var(--muted);margin-top:2px}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 10px;
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;white-space:nowrap}
+.tab small{color:var(--muted);margin-left:4px;font-weight:400}
+.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
+.tab[aria-selected="true"] small{color:inherit;opacity:.85}
+
+main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:6px}
+@media(min-width:980px){main{grid-template-columns:340px minmax(0,1fr);align-items:start}
+  .side{position:sticky;top:64px}}
+.side{display:grid;gap:16px;min-width:0}
+section.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+h2{margin:0 0 12px;font-size:15px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h2 span{font-size:12px;font-weight:400;color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--surface2);border-radius:10px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+.stat.warn b{color:var(--lost)}
+.hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
+
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chk li{display:flex;gap:10px;align-items:flex-start}
+.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--brand);flex:0 0 auto}
+.chk label{flex:1;min-width:0;font-size:14px;cursor:pointer}
+.chk input:checked+label{color:var(--muted);text-decoration:line-through}
+.kind{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;background:var(--few-bg);color:var(--few);vertical-align:1px}
+.kind.k-assign{background:var(--lost-bg);color:var(--lost)}
+.kind.k-reg{background:var(--new-bg);color:var(--new)}
+.kind.k-time{background:var(--over-bg);color:var(--over)}
+
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:4px 11px;font-size:12.5px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.list{display:grid;gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.card.lost{background:linear-gradient(0deg,var(--surface),var(--surface)),var(--lost-bg);border-color:var(--lost)}
+.head{width:100%;display:grid;grid-template-columns:58px minmax(0,1fr) 20px;gap:10px;padding:12px;border:0;background:none;text-align:left;align-items:start}
+.time{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.3}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.who b{font-size:16px}
+.grade{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px}
+.t-new{background:var(--new-bg);color:var(--new)}.t-few{background:var(--few-bg);color:var(--few)}
+.t-ok{background:var(--ok-bg);color:var(--ok)}.t-over{background:var(--over-bg);color:var(--over)}
+.t-lost{background:var(--lost-bg);color:var(--lost)}.t-swap{background:var(--swap-bg);color:var(--swap)}
+.line1{margin:4px 0 0;font-size:13.5px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:8px;transition:transform .15s}
+.card.open .chev{transform:rotate(-135deg);margin-top:12px}
+.card.open .line1{display:none}
+.body{padding:0 12px 14px 12px;display:none;gap:12px}
+.card.open .body{display:grid}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:14px}
+.row dt{font-size:12.5px;font-weight:700;color:var(--muted);padding-top:1px}
+.row dd{margin:0;min-width:0}
+.say{background:var(--brand-soft);border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:500}
+.say small{display:block;font-size:11.5px;font-weight:700;color:var(--brand);margin-bottom:2px}
+.bal{display:inline-block;font-size:12.5px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);padding:0 8px;margin-top:4px}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:8px;align-items:flex-start}
+.todo input{margin-top:4px;width:17px;height:17px;accent-color:var(--brand);flex:0 0 auto}
+.todo input:checked+label{color:var(--muted);text-decoration:line-through}
+.todo label{cursor:pointer}
+dl{margin:0;display:grid;gap:10px}
+
+.done-list li{font-size:14px}
+.assign{display:grid;gap:10px}
+.assign .card .body{display:grid}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pick button{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:6px 12px;font-size:13.5px}
+.pick button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.pick button:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+.scroll{overflow-x:auto}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.demo a{color:inherit;text-decoration:underline;margin-left:8px}
+.grade{min-width:34px;text-align:center}
+.g-S{color:#fff;background:#C147C2;border-color:#C147C2}
+.g-A{color:#fff;background:#7C3AED;border-color:#7C3AED}
+.g-B{color:var(--brand);background:var(--brand-soft);border-color:transparent}
+.g-C{color:var(--ok);background:var(--ok-bg);border-color:transparent}
+.g-D{color:var(--few);background:var(--few-bg);border-color:transparent}
+.g-N{color:var(--new);background:transparent;border-color:var(--new)}
+.who i{font-style:normal;font-size:11.5px;color:var(--muted);border-left:1px solid var(--line);padding-left:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.back{display:inline-block;margin-top:8px;font-size:13px;color:var(--brand);text-decoration:none;font-weight:700}
+.time small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+@media(prefers-color-scheme:dark){.g-S,.g-A{color:#fff}}
+body{margin:0}
+h1{word-break:keep-all}
+
+</style></head><body>
+<div class="demo">예시 페이지 · 모든 이름과 숫자는 가상입니다.<a href="/sample">대시보드 예시로 돌아가기</a></div>
+<div class="wrap">
+  <header class="top">
+    <div class="date" id="date"></div>
+    <h1 id="hello">오늘 응대 준비</h1>
+    <div class="store">셰르파 헤어살롱</div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="디자이너 선택"></nav>
+  <main id="main"></main>
+</div>
+<script>
+/* 모든 고객 이름·숫자는 가상 예시입니다. 날짜는 오늘(한국 시간) 기준으로 매일 따라갑니다. */
+const TAGS={new:['신규 · 등록 필요','t-new'],few:['데이터 부족','t-few'],ok:['주기 내','t-ok'],early:['이른 방문','t-ok'],
+  over:['주기 초과','t-over'],lost:['장기 미방문','t-lost'],swap:['담당 변경','t-swap']};
+const NEWTODO=['고객 카드 작성: 모발 이력, 선호 스타일, 두피·컬러 민감 여부','원하는 길이와 평소 스타일링 시간 확인','집에서 하는 관리법 한 가지 안내','다음 방문 시기 약속'];
+const KEEPTODO=['오늘 메뉴 확정, 지난 스타일 유지 여부 확인','집 관리 한 가지 제안','오늘 다음 예약 잡기'];
+const OVERTODO=['모발 상태 점검(끝 손상, 볼륨 변화)','손상 정리 또는 클리닉 제안 1개, 권유는 한 번만','오늘 다음 예약 잡기, 주기 안내'];
+const NEWSAY='어서 오세요. 편하게 앉으세요. 오늘 어떤 느낌으로 하고 싶으세요? 카드는 이야기하면서 같이 적을게요.';
+const NEWPT='어디서 매장을 알게 됐는지 묻고 고객 등록과 개인정보 동의를 받습니다.';
+const NEWNEXT='오늘 머리 상태를 보고 같이 정해 봐요. 보통 4~6주 사이로 많이들 오세요.';
+const KEEPNEXT=n=>`머리 모양이 예쁘게 유지되는 때가 {n:${n}} 전후예요. 그때 맞춰 예약해 둘까요?`;
+const GN={S:'S',A:'A',B:'B',C:'C',D:'D',N:'신규'};
+
+const D={
+ seoyeon:{name:'서연 원장',short:'서연',
+  checks:[
+   ['time','11:30 민○지 님 시술이 길어질 수 있어요. 12:00 오○나 님께 대기 안내를 준비하세요.'],
+   ['reg','14:00 백○하 님은 담당이 바뀌었어요. 담당이 바뀐 이유를 짧게 안내할 준비를 하세요.'],
+   ['info','민○지 님이 19:00 신○아 님을 소개한 분이에요. 감사 인사를 먼저 전하세요.'],
+   ['info','15:30 류○은 님은 오랜만의 방문이에요. 준비한 사은품을 챙기세요.']],
+  cards:[
+   {t:'11:30',n:'민○지',g:'B',tags:['over'],rec:'방문 6회 · 마지막 90일 전(기장 추가) · 평균 주기 58일',bal:'정액권 152,000원 · {e:275}까지',memo:'근처 후기를 보고 선택. 운동을 즐김. 신○아 님을 소개한 분.',
+    say:'평소 주기보다 늦으셨어요. 그만큼 손상이 쌓였을 수 있으니, 오늘은 정리부터 확실히 하겠습니다.',todo:OVERTODO,point:'소개해 준 데 감사 인사를 전하세요. 정액권 잔액은 결제 때 안내합니다.',next:'다음은 {n:58} 전후로 잡겠습니다. 오늘 바로 예약해 드릴게요.'},
+   {t:'12:00',n:'오○나',g:'A',tags:['over'],rec:'방문 11회 · 마지막 62일 전(부분펌) · 평균 주기 50일',memo:'요리학원 강사. 일할 때 머리를 묶는 편(추정).',
+    say:'주기보다 조금 늦으셨어요. 오늘은 상태 점검 후 결론부터 말씀드릴게요. 정리와 클리닉 중 하나로 가겠습니다.',todo:OVERTODO,point:'일 이야기를 꺼내고, 묶었을 때 모양까지 확인합니다.',next:'다음은 {n:50} 전후로 잡겠습니다. 오늘 바로 예약해 드릴게요.'},
+   {t:'14:00',n:'백○하',g:'D',tags:['swap','few'],rec:'방문 2회 · 마지막 194일 전(기장 추가) · 평균 주기는 데이터 부족',memo:'원래 담당은 퇴사. 지난 시술 기록은 이전 담당 차트에 있음.',
+    say:'오늘 시술은 제가 먼저 말씀드릴게요. 지난번 이후 상태를 보고 두 가지 안으로 좁혀 드리겠습니다.',todo:['지난 시술 만족도 확인','시술 후 변화 점검','오늘 메뉴 확정','다음 방문 시기 안내(평균 주기는 참고만)'],point:'담당이 바뀐 이유를 짧게 알리고, 이번부터 담당을 정해 이어서 관리한다고 말합니다.',next:'주기 기록이 적어서 오늘 상태를 보고 정해 드릴게요. 보통 4~6주 사이로 많이 잡습니다.'},
+   {t:'15:30',n:'류○은',g:'B',tags:['lost'],rec:'방문 10회 · 마지막 188일 전(남여 컷) · 평균 주기 35일',bal:'정액권 149,000원 · {e:198}까지',memo:'다음 방문 때 사은품 챙기기. 해외 거주로 적혀 있음.',
+    say:'정말 오랜만이에요. 오늘은 변한 머리 상태 점검부터 하고, 방향을 바로 정해 드릴게요.',todo:['그동안 사정 듣기(일정, 거리, 불만 여부)','상태 점검 후 오늘 가능한 시술 범위 제안','다음 방문까지 관리법과 예약 확정'],point:'사은품을 먼저 전하세요. 체류 일정에 맞춰 한 번에 가능한 시술을 상담합니다.',next:'다음은 {n:35} 전후로 잡겠습니다. 오늘 바로 예약해 드릴게요.'}]},
+ doyoon:{name:'도윤 실장',short:'도윤',
+  checks:[
+   ['time','11:30과 12:00이 30분 간격이에요. 시작 때 소요 시간을 먼저 확인하세요.'],
+   ['time','11:30 채○원 님은 지난번 기장 추가였어요. 12:00 황○준 님 대기 안내를 준비하세요.'],
+   ['reg','14:00 고○민 님은 고객 정보가 없어요. 등록과 개인정보 동의를 받으세요.']],
+  cards:[
+   {t:'11:30',n:'채○원',g:'S',tags:['over'],rec:'방문 7회 · 마지막 86일 전(기장 추가) · 평균 주기 60일',bal:'정액권 1,081,000원 · {e:279}까지',memo:'',
+    say:'오랜만이에요. 그동안 바쁘셨죠? 머리는 불편한 데 없으셨어요?',todo:OVERTODO,point:'도착 때 소요 시간을 먼저 확인하고 12:00 대기 안내를 준비합니다. 잔액과 만료일은 결제 때 알립니다.',next:KEEPNEXT(60)},
+   {t:'12:00',n:'황○준',g:'C',tags:['ok'],rec:'방문 12회 · 마지막 19일 전(남 컷) · 평균 주기 25일',memo:'',
+    say:'어서 오세요. 요즘 어떻게 지내셨어요? 오늘은 평소 하던 느낌으로 할까요?',todo:KEEPTODO,point:'19일 만의 방문이라 컷 외 목적일 수 있어요. 이유를 먼저 묻고 제안은 그다음에 합니다.',next:KEEPNEXT(25)},
+   {t:'14:00',n:'고○민',g:'N',tags:['new'],rec:'고객 정보 없음 · 첫 방문 추정',memo:'',say:NEWSAY,todo:NEWTODO,point:NEWPT,next:NEWNEXT}]},
+ haeun:{name:'하은',short:'하은',
+  checks:[
+   ['reg','11:30 성○빈 님은 고객 정보가 없어요. 등록과 개인정보 동의를 먼저 받으세요.'],
+   ['info','같은 이름의 예약이 12:00에도 있어요. 두 분이 맞는지 확인하세요.'],
+   ['reg','15:00 구○연 님도 첫 방문으로 보여요. 고객 카드를 함께 준비하세요.']],
+  cards:[
+   {t:'11:30',n:'성○빈',g:'N',tags:['new'],rec:'고객 정보 없음 · 같은 이름 예약 2건(12:00 건은 담당 미지정)',memo:'',
+    say:'처음이시라 모발 이력(펌·염색 시기)과 평소 스타일링을 먼저 여쭤볼게요. 기록해 두면 다음에 훨씬 정확해져요.',todo:NEWTODO,point:'두 건 모두 진행합니다. 12:00 건은 점장이 배정합니다.',next:'방문 기록이 적어 평균 주기를 아직 낼 수 없어요. 오늘 상태를 기준으로 4~6주 사이에서 정해 기록하겠습니다.'},
+   {t:'14:00',n:'서○우',g:'C',tags:['early'],rec:'방문 6회 · 마지막 21일 전(부분펌) · 평균 주기 38일',memo:'앞머리를 눈에 닿을 정도로 맞추는 요청.',
+    say:'지난 부분펌 이후 볼륨과 앞머리 길이는 어떠셨는지, 날짜 기준으로 하나씩 확인해 볼게요.',todo:['불편했던 점의 원인 확인(길이, 볼륨, 컬러)','필요하면 보정 시술 여부 판단','다음 방문 시기는 평균 주기로 안내'],point:'평균 주기보다 일찍 왔어요. 이유부터 확인합니다.',next:'평균 주기 기준으로 {n:38} 전후가 좋아요. 그때 예약해 둘까요?'},
+   {t:'15:00',n:'구○연',g:'N',tags:['new'],rec:'고객 정보 없음 · 첫 방문 추정',memo:'',
+    say:'처음이시라 모발 이력과 평소 스타일링을 먼저 여쭤볼게요. 기록해 두면 다음에 훨씬 정확해져요.',todo:NEWTODO,point:NEWPT,next:'오늘 시술 상태를 기준으로 4~6주 사이에서 정해 기록하겠습니다.'}]},
+ jiho:{name:'지호',short:'지호',
+  checks:[
+   ['info','15:00 전까지 예약이 없어요. 점장이 담당 미지정 두 건을 배정할 수 있어요.'],
+   ['reg','15:00 모○진 님은 고객 정보가 없어요. 등록과 개인정보 동의를 받으세요.']],
+  cards:[
+   {t:'15:00',n:'모○진',g:'N',tags:['new'],rec:'고객 정보 없음 · 첫 방문 추정',memo:'',say:NEWSAY,todo:NEWTODO,point:NEWPT,next:NEWNEXT},
+   {t:'16:30',n:'표○현',g:'B',tags:['ok'],rec:'방문 9회 · 마지막 36일 전(남여 컷) · 평균 주기 40일',memo:'',
+    say:'요즘 어떻게 지내셨어요? 지난번 스타일은 지내시기 괜찮으셨는지, 오늘은 그대로 갈지 같이 정해 봐요.',todo:KEEPTODO,point:'기록상 만족도가 높았어요. 유지가 기본입니다.',next:KEEPNEXT(46)},
+   {t:'18:00',n:'탁○솔',g:'D',tags:['few'],rec:'방문 3회 · 마지막 27일 전(남여 컷) · 평균 주기는 데이터 부족',bal:'정액권 308,000원 · {e:338}까지',memo:'오늘 예약: 부분펌 + 다운펌 + 남성 컷. 지난번엔 컷만 했음.',
+    say:'요즘 머리는 어떠셨어요? 오늘은 펌을 처음 하시니 원하는 볼륨을 말씀이나 사진으로 같이 맞춰 볼게요.',todo:['지난 시술 만족도 확인','원하는 볼륨을 말이나 사진으로 확인','시술 후 관리법 안내','다음 방문 시기 안내'],point:'처음 하는 펌이에요. 정액권 잔액은 결제 때 알립니다.',next:NEWNEXT}]},
+ minseo:{name:'민서',short:'민서',
+  checks:[
+   ['info','오늘 첫 예약은 19:00이에요. 두 분 모두 30분 간격이라 시작 때 소요 시간을 확인하세요.'],
+   ['info','19:00 신○아 님은 민○지 님(서연 원장 고객)이 소개한 분이에요. 오시면 소개받은 이야기를 먼저 꺼내 보세요.']],
+  cards:[
+   {t:'19:00',n:'신○아',g:'B',tags:['ok'],rec:'방문 5회 · 마지막 54일 전(기장 추가) · 평균 주기 62일',bal:'정액권 245,050원 · {e:263}까지',memo:'반곱슬, 가벼운 레이어드 선호, 컬러에 민감.',
+    say:'딱 오실 때 맞춰 오셨어요. 오늘은 지난번 스타일 그대로 진행하겠습니다.',todo:KEEPTODO,point:'컬러를 하면 시술 전에 두피 반응을 묻고 테스트를 권합니다. 건조한 계절 관리 제품을 안내합니다.',next:'다음은 {n:62} 전후로 잡겠습니다. 오늘 바로 예약해 드릴게요.'},
+   {t:'19:30',n:'배○호',g:'B',tags:['ok'],rec:'방문 29회 · 마지막 43일 전(남 컷) · 평균 주기 55일',memo:'4년 넘게 다닌 단골.',
+    say:'어서 오세요. 요즘 어떻게 지내셨어요? 오늘은 평소 하던 느낌으로 할까요?',todo:KEEPTODO,point:'감사 인사를 전하고 다음 예약을 오늘 잡습니다.',next:KEEPNEXT(55)}]}
+};
+const KEYS=['seoyeon','doyoon','haeun','jiho','minseo'];
+const BOSS={
+ checks:[
+  ['assign','11:30 옥○라 님과 12:00 성○빈 님은 담당이 정해지지 않았어요. 아래에서 배정하세요.'],
+  ['time','11:30·12:00에는 지호만 비어 있어요. 15:00 전까지 예약이 없는 지호에게 배정하는 편이 좋아요.'],
+  ['reg','신규 고객 6명은 고객 등록과 개인정보 동의가 필요해요. 각 디자이너에게 전달됐어요.']],
+ unassigned:[
+  {t:'11:30',n:'옥○라',g:'N',tags:['new'],rec:'고객 DB 등록 직후 · 방문 이력 없음 · 예약 메뉴: 남여 컷',avail:{서연:'시간 겹침',도윤:'시간 겹침',하은:'시간 겹침',지호:true,민서:'19:00 출근'}},
+  {t:'12:00',n:'성○빈',g:'N',tags:['new'],rec:'같은 이름 예약이 11:30에도 있음(하은). 두 건 모두 진행',avail:{서연:'시간 겹침',도윤:'시간 겹침',하은:'시간 겹침',지호:true,민서:'19:00 출근'}}],
+ rows:[['서연 원장',4,0,'11:30–15:30','11:30 · 12:00 연달아'],['도윤 실장',3,1,'11:30–14:00','11:30 · 12:00 30분 간격'],['하은',3,2,'11:30–15:00','-'],['지호',3,1,'15:00–18:00','15:00 전 비어 있음'],['민서',2,0,'19:00–19:30','19:00 · 19:30 연달아']]
+};
+const CLOSE=['메뉴를 확정하고, 집에서 할 관리를 한 가지 알립니다.','정액권이 있는 고객은 결제 때 잔액과 만료일을 안내합니다.','시술 후 고객 차트에 만족도와 다음 방문 권장일을 남깁니다.'];
+
+/* ---- 오늘 날짜(한국 시간) 기준 날짜 치환 ---- */
+const KST=new Date(Date.now()+9*3600e3);
+const TD=new Date(Date.UTC(KST.getUTCFullYear(),KST.getUTCMonth(),KST.getUTCDate()));
+const DOW=['일','월','화','수','목','금','토'];
+const addD=n=>new Date(TD.getTime()+n*864e5);
+const sd=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}(${DOW[d.getUTCDay()]})`;
+const fd=d=>`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+const fx=s=>String(s).replace(/\{n:(\d+)\}/g,(_,n)=>sd(addD(+n))).replace(/\{e:(\d+)\}/g,(_,n)=>fd(addD(+n)));
+
+const NAMEOF={};KEYS.forEach(k=>NAMEOF[k]=D[k].short);
+let cur=(KEYS.concat('all')).includes(location.hash.slice(1))?location.hash.slice(1):'seoyeon';
+const state={}; let filter='all';
+try{Object.assign(state,JSON.parse(localStorage.getItem('brief-sample')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('brief-sample',JSON.stringify(state))}catch(e){}}
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND={time:['일정','k-time'],reg:['등록','k-reg'],assign:['배정','k-assign'],info:['참고','']};
+const tagHtml=a=>a.map(k=>`<span class="tag ${TAGS[k][1]}">${TAGS[k][0]}</span>`).join('');
+const gradeHtml=g=>`<span class="grade g-${g}" title="${g==='N'?'신규 고객':g+'등급(예시 기준)'}">${GN[g]}</span>`;
+function chkList(id,items){return `<ul class="chk">`+items.map((c,i)=>{const k=KIND[c[0]],key=id+':'+i;
+  return `<li><input type="checkbox" id="${key}" data-k="${key}" ${state[key]?'checked':''}><label for="${key}"><span class="kind ${k[1]}">${k[0]}</span>${esc(c[1])}</label></li>`}).join('')+`</ul>`}
+const today=`${TD.getUTCMonth()+1}월 ${TD.getUTCDate()}일 ${DOW[TD.getUTCDay()]}요일`;
+
+function tabs(){
+  const all=KEYS.reduce((a,k)=>a+D[k].cards.length,0)+BOSS.unassigned.length;
+  $('#tabs').innerHTML=KEYS.map(k=>`<button class="tab" role="tab" aria-selected="${k===cur}" data-t="${k}">${D[k].short}<small>${D[k].cards.length}</small></button>`).join('')
+   +`<button class="tab" role="tab" aria-selected="${cur==='all'}" data-t="all">전체 보기<small>${all}</small></button>`;
+}
+function cardHtml(c,id,open,who){
+  const lost=c.tags.includes('lost');
+  return `<article class="card ${lost?'lost':''} ${open?'open':''}" data-id="${id}">
+  <button class="head" aria-expanded="${!!open}"><span class="time">${c.t}</span>
+   <span><span class="who"><b>${esc(c.n)} 님</b>${gradeHtml(c.g)}${tagHtml(c.tags)}${who?`<i>${esc(who)}</i>`:''}</span>
+   <p class="line1">${esc(c.say)}</p></span><span class="chev" aria-hidden="true"></span></button>
+  <div class="body"><dl>
+   <div class="row"><dt>기록</dt><dd>${esc(fx(c.rec))}${c.bal?`<br><span class="bal">${esc(fx(c.bal))}</span>`:''}</dd></div>
+   ${c.memo?`<div class="row"><dt>메모</dt><dd>${esc(c.memo)}</dd></div>`:''}
+   <div class="say"><small>첫마디</small>${esc(c.say)}</div>
+   <div class="row"><dt>오늘 할 일</dt><dd><ul class="todo">${c.todo.map((t,i)=>{const key=id+':t'+i;return `<li><input type="checkbox" id="${key}" data-k="${key}" ${state[key]?'checked':''}><label for="${key}">${esc(t)}</label></li>`}).join('')}</ul></dd></div>
+   <div class="row"><dt>실행 포인트</dt><dd>${esc(c.point)}</dd></div>
+   <div class="row"><dt>다음 방문 안내</dt><dd>${esc(fx(c.next))}</dd></div>
+  </dl></div></article>`;
+}
+const LEG=`<div class="legend">등급 <span class="grade g-S">S</span><span class="grade g-A">A</span><span class="grade g-B">B</span><span class="grade g-C">C</span><span class="grade g-D">D</span> 신규 고객은 <span class="grade g-N">신규</span>로 따로 표시합니다. 등급 기준은 예시입니다.</div>`;
+
+function designerView(k){
+  const d=D[k], cards=d.cards;
+  const nNew=cards.filter(c=>c.tags.includes('new')).length;
+  const nWarn=cards.filter(c=>c.tags.includes('over')||c.tags.includes('lost')).length;
+  $('#hello').textContent=`${d.name}, 오늘 만날 고객은 ${cards.length}분이에요`;
+  const used=[...new Set(cards.flatMap(c=>c.tags))];
+  const shown=filter==='all'?cards:cards.filter(c=>c.tags.includes(filter));
+  $('#main').innerHTML=`
+  <div class="side">
+   <section class="box"><h2>오늘 한눈에</h2>
+    <div class="stats"><div class="stat"><b>${cards.length}</b><span>예약</span></div><div class="stat"><b>${nNew}</b><span>신규</span></div>
+    <div class="stat ${nWarn?'warn':''}"><b>${nWarn}</b><span>주의 고객</span></div><div class="stat"><b>${cards[0].t}</b><span>첫 예약</span></div></div>
+    <p class="hint">주의 고객은 평소 주기보다 늦게 온 분입니다. 카드에 색 태그로 표시했어요.</p>${LEG}</section>
+   <section class="box"><h2>시작 전 확인할 일 <span>${d.checks.length}건</span></h2>${chkList(k,d.checks)}</section>
+  </div>
+  <div class="side" style="position:static">
+   <section class="box"><h2>오늘 고객 <span>시간순 · 눌러서 펼치기</span></h2>
+    <div class="filters" id="filters"><button class="chip" aria-pressed="${filter==='all'}" data-f="all">전체 ${cards.length}</button>${used.map(t=>`<button class="chip" aria-pressed="${filter===t}" data-f="${t}">${TAGS[t][0]}</button>`).join('')}</div>
+    <div class="list">${shown.map(c=>cardHtml(c,k+c.t,c.tags.includes('lost'))).join('')}</div></section>
+   <section class="box"><h2>시술 후 마무리 <span>공통</span></h2>${chkList('close'+k,CLOSE.map(t=>['info',t]))}</section>
+  </div>`;
+}
+const picked={};
+function allView(){
+  const list=[];
+  KEYS.forEach(k=>D[k].cards.forEach(c=>list.push({c,id:k+c.t,who:D[k].short})));
+  BOSS.unassigned.forEach((c,i)=>list.push({c:{...c,say:c.rec,todo:[],point:'',next:'',memo:''},id:'un'+i,who:'담당 미지정',un:true}));
+  list.sort((a,b)=>a.c.t<b.c.t?-1:a.c.t>b.c.t?1:(a.un?1:0)-(b.un?1:0));
+  const nNew=list.filter(x=>x.c.tags.includes('new')).length;
+  const nLost=list.filter(x=>x.c.tags.includes('lost')).length;
+  $('#hello').textContent=`오늘 전체 예약은 ${list.length}건이에요`;
+  const u=BOSS.unassigned;
+  const unCard=(c,i)=>`<article class="card open"><div class="head" style="grid-template-columns:58px minmax(0,1fr)"><span class="time">${c.t}</span>
+     <span><span class="who"><b>${esc(c.n)} 님</b>${gradeHtml(c.g)}${tagHtml(c.tags)}<i>담당 미지정</i></span><p class="line1" style="display:block">${esc(c.rec)}</p></span></div>
+     <div class="body"><dl><div class="row"><dt>배정</dt><dd><div class="pick" data-i="${i}">${Object.keys(c.avail).map(n=>{const a=c.avail[n];return `<button ${a===true?'':'disabled'} aria-pressed="${picked[i]===n}" data-n="${n}">${n}${a===true?'':' · '+a}</button>`}).join('')}</div></dd></div></dl></div></article>`;
+  $('#main').innerHTML=`
+  <div class="side">
+   <section class="box"><h2>오늘 한눈에</h2><div class="stats"><div class="stat"><b>${list.length}</b><span>전체 예약</span></div><div class="stat"><b>${nNew}</b><span>신규</span></div><div class="stat warn"><b>${u.length}</b><span>배정 필요</span></div><div class="stat"><b>${nLost}</b><span>장기 미방문</span></div></div>${LEG}</section>
+   <section class="box"><h2>시작 전 확인할 일 <span>${BOSS.checks.length}건</span></h2>${chkList('boss',BOSS.checks)}</section>
+  </div>
+  <div class="side" style="position:static">
+   <section class="box"><h2>오늘 전체 예약 <span>시간순 · 눌러서 펼치기</span></h2>
+    <div class="list">${list.map(x=>x.un?unCard(BOSS.unassigned[+x.id.slice(2)],+x.id.slice(2)):cardHtml(x.c,x.id,false,x.who)).join('')}</div></section>
+   <section class="box"><h2>담당 미지정 배정 <span>누르면 배정</span></h2><div class="assign">${u.map(unCard).join('')}</div></section>
+   <section class="box"><h2>디자이너별 일정</h2><div class="scroll"><table><thead><tr><th>디자이너</th><th class="n">예약</th><th class="n">신규</th><th>시간대</th><th>빠듯한 구간</th></tr></thead><tbody>
+    ${BOSS.rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table></div></section>
+  </div>`;
+}
+function render(){tabs();cur==='all'?allView():designerView(cur)}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]');if(t){cur=t.dataset.t;filter='all';try{history.replaceState(null,'','#'+cur)}catch(_){}render();window.scrollTo(0,0);return}
+  const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
+  const h=e.target.closest('.card .head');if(h&&h.tagName==='BUTTON'){const c=h.closest('.card');const o=c.classList.toggle('open');h.setAttribute('aria-expanded',o);return}
+  const p=e.target.closest('.pick button');if(p&&!p.disabled){picked[p.parentNode.dataset.i]=p.dataset.n;render()}
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){state[k]=e.target.checked;save();}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(KEYS.concat('all').includes(h)){cur=h;filter='all';render();window.scrollTo(0,0)}});
+$('#date').textContent=`${today} · 아침 브리핑`;
+render();
+
+</script></body></html>
