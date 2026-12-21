@@ -98,6 +98,12 @@ gtag('config','G-FYFXJC6GLL');
     <h1>나의 영업 스타일은 어떤 모습일까요?</h1>
     <p>평소 일하는 모습과 가장 가까운 보기를 하나씩 고르면 됩니다. 20문항, 약 10분 걸립니다. 정답은 없습니다.</p>
     <div class="lead">잘 보이려는 답보다 <b>평소 실제 모습</b>에 가까운 답을 골라 주세요. 마지막에 이름과 연락처를 입력하면 결과지가 바로 나옵니다.</div>
+    <div class="field" data-k="code" style="margin-top:14px">
+      <label class="f" for="code">진단 코드</label>
+      <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DS-XXXXX" maxlength="8" style="text-transform:uppercase;letter-spacing:.08em">
+      <div class="err" id="codeerr">진단 코드를 입력해 주세요</div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 14px">코드가 없으신가요? 인스타그램 <a href="https://www.instagram.com/kevin_datasherpa/" target="_blank" rel="noopener">@kevin_datasherpa</a> 릴스에 <b>"진단"</b> 댓글을 남기면 DM으로 코드를 보내드려요. (1인 1코드)</p>
     <button class="btn" id="go">진단 시작하기</button>
   </section>
 
@@ -152,7 +158,7 @@ gtag('config','G-FYFXJC6GLL');
 
       <div class="field" data-k="agree">
         <label class="check"><input type="checkbox" id="agree">
-          <span>개인정보 수집·이용에 동의합니다. (항목: 살롱명, 직급, 이름, 본명, 연락처 / 목적: 영업 스타일 진단과 결과 안내 / 보관: 컨설팅 종료 후 1년)</span></label>
+          <span>개인정보 수집·이용에 동의합니다. (항목: 살롱명, 직급, 이름, 본명, 연락처, 진단 코드와 코드를 받은 인스타그램 아이디 / 목적: 영업 스타일 진단과 결과 안내 / 보관: 컨설팅 종료 후 1년)</span></label>
         <div class="err">개인정보 수집·이용에 동의해 주세요</div>
       </div>
 
@@ -200,6 +206,8 @@ gtag('config','G-FYFXJC6GLL');
 /* ★ 설정: 앱스 스크립트 배포 주소와 접속 키를 넣으세요 (설정가이드 참고) */
 var SCRIPT_URL="https://script.google.com/macros/s/AKfycbxthxhrskjhewzN-ZZWhTA82Zk02YRQgQC_a0N46qR2wxFOGHoRjpRtwKJ6cyz3gdmpaQ/exec";
 var APP_KEY="ds2030-sherpa-8612";
+/* 진단 코드 확인용 앱스 스크립트 웹앱 (릴스 코드 DM 프로젝트) */
+var CODE_URL="https://script.google.com/macros/s/AKfycbwCEof_jCH2qOY6jN-eUg1R84D8hg7l69WBLOwJRD6_5QZglxqEJDQ-nwadxI3KH3Nh/exec";
 </script>
 <script>
 /* 코드: A=앞장형 B=분위기형 C=단골형 D=꼼꼼형. 보기는 문항마다 다른 순서로 번호 1~4가 붙음 */
@@ -259,7 +267,27 @@ $("opts").addEventListener("change",function(e){
   ans[i]=+e.target.value;render();
   setTimeout(function(){if(i<19){i++;render()}},220);
 });
-$("go").onclick=function(){show("s-q");render()};
+/* 진단 코드: 시작 전에 확인(check), 제출할 때 사용 처리(use) */
+var CODE="";
+var CODE_MSG={none:"없는 코드입니다. DM으로 받은 코드를 다시 확인해 주세요.",used:"이미 사용한 코드입니다. 코드는 1인 1회만 쓸 수 있어요.",expired:"사용 기간이 지난 코드입니다. 릴스에 \"진단\" 댓글을 다시 남기면 새 코드를 보내드려요.",fail:"코드를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요."};
+(function(){var m=/[?&]code=([^&#]+)/.exec(location.search);if(m)$("code").value=decodeURIComponent(m[1]).toUpperCase()})();
+function codeApi(action,code,extra){
+  var q="?action="+action+"&code="+encodeURIComponent(code);
+  Object.keys(extra||{}).forEach(function(k){q+="&"+k+"="+encodeURIComponent(extra[k])});
+  return fetch(CODE_URL+q).then(function(r){return r.json()});
+}
+function codeBad(msg){var f=document.querySelector('.field[data-k="code"]');$("codeerr").textContent=msg;f.classList.toggle("bad",!!msg)}
+$("go").onclick=function(){
+  var c=$("code").value.trim().toUpperCase().replace(/\s/g,"");
+  if(c&&c.indexOf("DS-")!==0&&/^[A-Z0-9]{5}$/.test(c))c="DS-"+c;
+  $("code").value=c;
+  if(!c){codeBad("진단 코드를 입력해 주세요");return}
+  var b=$("go");b.disabled=true;b.textContent="코드 확인 중...";
+  codeApi("check",c).then(function(j){
+    if(j.status==="ok"){CODE=c;codeBad("");show("s-q");render()}
+    else codeBad(CODE_MSG[j.status]||CODE_MSG.none);
+  }).catch(function(){codeBad(CODE_MSG.fail)}).then(function(){b.disabled=false;b.textContent="진단 시작하기"});
+};
 $("prev").onclick=function(){if(i>0){i--;render()}};
 $("next").onclick=function(){
   if(ans[i]==null)return;
@@ -287,9 +315,15 @@ $("form").addEventListener("submit",function(e){
   }
   if(!ag){al.textContent="개인정보 수집·이용에 동의해 주세요.";al.classList.add("show");return}
   al.classList.remove("show");
-  var data=Object.assign({},f,{at:new Date().toISOString()});
-  showResult(data);
-  makeImage().then(function(){send(data)});
+  if(!CODE){show("s-start");codeBad("진단 코드를 먼저 확인해 주세요");return}
+  var sb=e.submitter||document.querySelector('#form button[type="submit"]');sb.disabled=true;
+  codeApi("use",CODE,{name:f.real,salon:f.salon}).then(function(j){
+    if(j.status!=="ok"){al.textContent=CODE_MSG[j.status]||CODE_MSG.none;al.classList.add("show");return}
+    var data=Object.assign({},f,{code:CODE,at:new Date().toISOString()});
+    CODE="";
+    showResult(data);
+    makeImage().then(function(){send(data)});
+  }).catch(function(){al.textContent=CODE_MSG.fail;al.classList.add("show")}).then(function(){sb.disabled=false});
 });
 
 function score(){
@@ -368,7 +402,7 @@ function send(d){
    .then(function(){st.textContent="제출이 완료되었습니다. 결과지는 담당 컨설턴트에게도 전달됩니다."})
    .catch(function(){st.textContent="전송에 실패했습니다. 인터넷 연결을 확인하고 담당 컨설턴트에게 알려 주세요."});
 }
-$("again").onclick=function(){ans=[];i=0;$("form").reset();document.querySelectorAll(".bad").forEach(function(n){n.classList.remove("bad")});$("imgpanel").hidden=true;show("s-start")};
+$("again").onclick=function(){ans=[];i=0;CODE="";$("code").value="";codeBad("");$("form").reset();document.querySelectorAll(".bad").forEach(function(n){n.classList.remove("bad")});$("imgpanel").hidden=true;show("s-start")};
 </script>
 
 </body></html>
