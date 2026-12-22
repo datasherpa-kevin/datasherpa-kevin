@@ -468,6 +468,19 @@ body.open .backbtn{display:none}
 @media(max-width:900px){.pi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.pi-grid{grid-template-columns:1fr}}
 .pi-c small u{text-decoration:none;font-size:10.5px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);margin-left:4px;color:var(--soft)}
+
+/* ---------- 모닝브리핑 버튼 (/sample과 같은 모양) ---------- */
+.mb-wrap{margin-top:16px;text-align:center;padding:0 24px 22px}
+.mb-wrap[hidden]{display:none}
+.mb{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:800;font-size:14.5px;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 6px 18px -6px var(--a2);transition:transform .15s,filter .15s}
+.mb:hover{filter:brightness(1.08)}.mb:active{transform:scale(.97)}
+.mb svg{width:18px;height:18px;flex:0 0 auto}
+.mb:focus-visible{outline:3px solid var(--a3);outline-offset:3px}
+.mb-hand{position:absolute;right:-22px;bottom:-28px;width:34px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));transform-origin:20% 15%}
+.mb.tap .mb-hand{animation:mbtap .8s ease-in-out 3}
+.mb.done .mb-hand{display:none}
+@keyframes mbtap{0%,100%{transform:translate(0,0) scale(1)}35%{transform:translate(-7px,-8px) scale(.9)}55%{transform:translate(0,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.mb.tap .mb-hand{animation:none}}
 </style>
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FYFXJC6GLL"></script>
@@ -519,6 +532,7 @@ gtag('config','G-FYFXJC6GLL');
         <span class="fr-box"><span class="aura" id="daura"></span><span class="fr-grad"><span class="fr-mat"><img id="dimg" class="cont" alt=""></span></span></span>
       </div>
       <div class="d-name"><b id="dname"></b><span id="dtitle"></span></div>
+      <div class="mb-wrap" id="dmbw" hidden><a class="mb" id="dmb" href="/ameu-reservation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v3M4.6 9.6l2.1 2.1M19.4 9.6l-2.1 2.1"/></svg><span id="dmbt">모닝브리핑</span><img class="mb-hand" src="sample-hand.webp" alt="" aria-hidden="true" width="34" height="41"></a></div>
     </div>
     <div class="d-panel" id="dpanel"></div>
   </div>
@@ -835,7 +849,7 @@ function openDetail(i){
   const d=LIST[i]; openIdx=i;
   $('#dimg').src=d.img; $('#dimg').alt=d.name;
   setAcc(dframe,FRM[i].mood); { const x=FRM[i]; $('#daura').style.setProperty('--k',x.k.toFixed(2)); $('#daura').style.setProperty('--ac',auraCol(x.mood)); }
-  $('#dname').textContent=d.name; $('#dtitle').textContent=d.title==='합계'?'지점 전체 합계':d.title;
+  $('#dname').textContent=d.name; $('#dtitle').textContent=d.title==='합계'?'지점 전체 합계':d.title; mbSet(d);
   document.documentElement.style.overflow='hidden';
   document.body.classList.add('open');
   det.classList.add('show');
@@ -854,6 +868,7 @@ function openDetail(i){
 }
 function closeDetail(){
   if(openIdx===null) return;
+  mbStop();
   const i=openIdx;
   document.body.classList.remove('hs');
   dframe.style.transition='transform .55s cubic-bezier(.4,0,.2,1)';
@@ -866,6 +881,31 @@ function closeDetail(){
     openIdx=null; lastInput=performance.now();
   },520);
 }
+/* ---- 모닝브리핑 버튼: 브리핑이 있는 지점만 보입니다. 누르면 지점 비밀번호를 이 탭에만 넘겨 다시 묻지 않습니다 ---- */
+const BRIEFS={sung:true};
+let MBT=[],MBDONE=false;
+try{MBDONE=localStorage.getItem('ameu-mb')==='1'}catch(e){}
+function mbSet(d){
+  const w=document.getElementById('dmbw'), a=document.getElementById('dmb'); if(!w||!a) return;
+  mbStop();
+  const bid=(AB>=0&&BR[AB])?BR[AB].id:null;
+  if(!bid||!BRIEFS[bid]||!UNL[AB]){ w.hidden=true; return; }
+  w.hidden=false;
+  const all=d.id==='salon';
+  a.href='/ameu-reservation#'+bid+'-'+(all?'all':d.id);
+  document.getElementById('dmbt').textContent=all?'모닝브리핑 · 전체 예약':'모닝브리핑';
+  a.title=all?'오늘 전체 예약 보기':d.name+'의 오늘 예약 보기';
+  a.classList.toggle('done',MBDONE);
+  if(MBDONE) return;
+  let g=0;
+  const run=()=>{ a.classList.remove('tap'); void a.offsetWidth; a.classList.add('tap'); g++; if(g<3) MBT.push(setTimeout(run,8000)); };
+  MBT.push(setTimeout(run,1400));
+}
+function mbStop(){ MBT.forEach(clearTimeout); MBT=[]; const a=document.getElementById('dmb'); if(a) a.classList.remove('tap'); }
+document.getElementById('dmb').addEventListener('click',()=>{
+  MBDONE=true; mbStop(); document.getElementById('dmb').classList.add('done'); try{localStorage.setItem('ameu-mb','1')}catch(e){}
+  try{ if(AB>=0&&PINS[AB]) sessionStorage.setItem('ameu-pin-'+BR[AB].id,PINS[AB]); }catch(e){}
+});
 $('#close').onclick=closeDetail;
 det.addEventListener('click',e=>{ if(e.target===det||e.target.id==='dwrap') closeDetail(); });
 
