@@ -181,8 +181,14 @@ const sd=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}(${DOW[d.getUTCDay()]})`;
 const fd=d=>`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
 const fx=s=>String(s).replace(/\{n:(\d+)\}/g,(_,n)=>sd(addD(+n))).replace(/\{e:(\d+)\}/g,(_,n)=>fd(addD(+n)));
 
-const HS=(location.hash.slice(1)||'').split('-'), BRID=FILES[HS[0]]?HS[0]:'sung';
-let cur=HS[1]||'all';
+function parseHash(){ const h=decodeURIComponent(location.hash.slice(1)||''); const [head,nm]=h.split('|'); const i=head.indexOf('-');
+  return {b:i>0?head.slice(0,i):head, k:i>0?head.slice(i+1):'all', n:(nm||'').trim()}; }
+const PH=parseHash(), BRID=FILES[PH.b]?PH.b:'sung';
+let cur=PH.k||'all', WANT=PH.n;
+/* /ameu의 디자이너 id와 브리핑의 id가 달라도 이름으로 찾아 해당 디자이너 화면을 엽니다 */
+function findKey(k,n){ if(KEYS.includes(k)||k==='all') return k; const nn=String(n||'').replace(/\s/g,'');
+  if(nn){ const hit=KEYS.find(x=>{ const s=D[x].short.replace(/\s/g,''), f=D[x].name.replace(/\s/g,''); return s===nn||f===nn||nn.includes(s)||f.includes(nn); }); if(hit) return hit; }
+  return 'all'; }
 const state={}; let filter='all';
 let SKEY='brief-ameu';
 function loadState(){try{Object.assign(state,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}}
@@ -274,7 +280,7 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('.pick button');if(p&&!p.disabled){picked[p.parentNode.dataset.i]=p.dataset.n;render()}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){state[k]=e.target.checked;save();}});
-window.addEventListener('hashchange',()=>{const h=(location.hash.slice(1)||'').split('-')[1];if(KEYS.concat('all').includes(h)){cur=h;filter='all';render();window.scrollTo(0,0)}});
+window.addEventListener('hashchange',()=>{const p=parseHash();if(!KEYS.length) return;const k=findKey(p.k,p.n);if(k!==cur){cur=k;filter='all';render();window.scrollTo(0,0)}});
 async function decryptBytes(buf,pin){
   const u=new Uint8Array(buf), salt=u.slice(0,16), iv=u.slice(16,28), ct=u.slice(28);
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
@@ -288,7 +294,7 @@ function apply(j){
   const p=j.date.split('-').map(Number); TD=new Date(Date.UTC(p[0],p[1]-1,p[2]));
   today=`${TD.getUTCMonth()+1}월 ${TD.getUTCDate()}일 ${DOW[TD.getUTCDay()]}요일`;
   SKEY='brief-ameu-'+BRID+'-'+j.date; loadState();
-  if(!KEYS.concat('all').includes(cur)) cur='all';
+  cur=findKey(cur,WANT);
   $('#store').textContent=STORE; $('#date').textContent=`${today} · 아침 브리핑 · ${j.src||''}`;
   $('#gate').hidden=true; $('#gmsg').textContent=''; render();
 }

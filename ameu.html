@@ -892,7 +892,7 @@ function mbSet(d){
   if(!bid||!BRIEFS[bid]||!UNL[AB]){ w.hidden=true; return; }
   w.hidden=false;
   const all=d.id==='salon';
-  a.href='/ameu-reservation#'+bid+'-'+(all?'all':d.id);
+  a.href='/ameu-reservation#'+bid+'-'+(all?'all':encodeURIComponent(d.id)+'|'+encodeURIComponent(d.name||''));
   document.getElementById('dmbt').textContent=all?'모닝브리핑 · 전체 예약':'모닝브리핑';
   a.title=all?'오늘 전체 예약 보기':d.name+'의 오늘 예약 보기';
   a.classList.toggle('done',MBDONE);
