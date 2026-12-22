@@ -277,7 +277,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-t]');if(t){cur=t.dataset.t;filter='all';try{history.replaceState(null,'','#'+BRID+'-'+cur)}catch(_){}render();window.scrollTo(0,0);return}
   const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
   const h=e.target.closest('.card .head');if(h&&h.tagName==='BUTTON'){const c=h.closest('.card');const o=c.classList.toggle('open');h.setAttribute('aria-expanded',o);return}
-  const p=e.target.closest('.pick button');if(p&&!p.disabled){picked[p.parentNode.dataset.i]=p.dataset.n;render()}
+  const p=e.target.closest('.pick button');if(p&&!p.disabled){const i=p.parentNode.dataset.i;if(picked[i]===p.dataset.n) delete picked[i]; else picked[i]=p.dataset.n;render()}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){state[k]=e.target.checked;save();}});
 window.addEventListener('hashchange',()=>{const p=parseHash();if(!KEYS.length) return;const k=findKey(p.k,p.n);if(k!==cur){cur=k;filter='all';render();window.scrollTo(0,0)}});
