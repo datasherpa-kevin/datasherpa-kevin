@@ -295,7 +295,7 @@ function apply(j){
   today=`${TD.getUTCMonth()+1}월 ${TD.getUTCDate()}일 ${DOW[TD.getUTCDay()]}요일`;
   SKEY='brief-ameu-'+BRID+'-'+j.date; loadState();
   cur=findKey(cur,WANT);
-  $('#store').textContent=STORE; $('#date').textContent=`${today} · 아침 브리핑 · ${j.src||''}`;
+  $('#store').textContent=STORE; $('#date').textContent=`${today} · 아침 브리핑 · ${String(j.src||'').replace(/핸드\s*SOS\s*/i,'')}`;
   $('#gate').hidden=true; $('#gmsg').textContent=''; render();
 }
 async function tryPin(pin,quiet){
