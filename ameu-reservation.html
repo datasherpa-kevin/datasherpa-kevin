@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 
 .demo a{color:inherit;text-decoration:underline;margin-left:8px}
 .grade{min-width:34px;text-align:center}
-.g-S{color:#fff;background:#C147C2;border-color:#C147C2}
+.g-S,.g-SS{color:#fff;background:#C147C2;border-color:#C147C2}
 .g-A{color:#fff;background:#7C3AED;border-color:#7C3AED}
 .g-B{color:var(--brand);background:var(--brand-soft);border-color:transparent}
 .g-C{color:var(--ok);background:var(--ok-bg);border-color:transparent}
@@ -136,7 +136,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 .legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .back{display:inline-block;margin-top:8px;font-size:13px;color:var(--brand);text-decoration:none;font-weight:700}
 .time small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
-@media(prefers-color-scheme:dark){.g-S,.g-A{color:#fff}}
+@media(prefers-color-scheme:dark){.g-S,.g-SS,.g-A{color:#fff}}
 body{margin:0}
 h1{word-break:keep-all}
 
@@ -166,10 +166,10 @@ const NEWSAY='어서 오세요. 편하게 앉으세요. 오늘 어떤 느낌으�
 const NEWPT='어디서 매장을 알게 됐는지 묻고 고객 등록과 개인정보 동의를 받습니다.';
 const NEWNEXT='오늘 머리 상태를 보고 같이 정해 봐요. 보통 4~6주 사이로 많이들 오세요.';
 const KEEPNEXT=n=>`머리 모양이 예쁘게 유지되는 때가 {n:${n}} 전후예요. 그때 맞춰 예약해 둘까요?`;
-const GN={S:'S',A:'A',B:'B',C:'C',D:'D',N:'신규'};
+const GN={SS:'SS',S:'S',A:'A',B:'B',C:'C',D:'D',N:'신규'};
 
 /* 실제 자료는 지점 비밀번호로 암호화된 파일(ameu-brief-지점.enc)에서 풉니다. 비밀번호가 맞아야만 풀립니다. */
-const FILES={sung:'ameu-brief-sung.enc'};
+const FILES={sung:'ameu-brief-sung.enc',mia:'ameu-brief-mia.enc'};
 let D={},KEYS=[],BOSS={checks:[],unassigned:[],rows:[]},CLOSE=[],STORE='';
 
 /* ---- 오늘 날짜(한국 시간) 기준 날짜 치환 ---- */

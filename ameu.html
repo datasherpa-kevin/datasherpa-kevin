@@ -882,7 +882,7 @@ function closeDetail(){
   },520);
 }
 /* ---- 모닝브리핑 버튼: 브리핑이 있는 지점만 보입니다. 누르면 지점 비밀번호를 이 탭에만 넘겨 다시 묻지 않습니다 ---- */
-const BRIEFS={sung:true};
+const BRIEFS={sung:true,mia:true};
 let MBT=[],MBDONE=false;
 try{MBDONE=localStorage.getItem('ameu-mb')==='1'}catch(e){}
 function mbSet(d){
