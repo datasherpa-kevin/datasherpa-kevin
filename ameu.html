@@ -904,7 +904,7 @@ function mbSet(d){
 function mbStop(){ MBT.forEach(clearTimeout); MBT=[]; const a=document.getElementById('dmb'); if(a) a.classList.remove('tap'); }
 document.getElementById('dmb').addEventListener('click',()=>{
   MBDONE=true; mbStop(); document.getElementById('dmb').classList.add('done'); try{localStorage.setItem('ameu-mb','1')}catch(e){}
-  try{ if(AB>=0&&PINS[AB]) sessionStorage.setItem('ameu-pin-'+BR[AB].id,PINS[AB]); }catch(e){}
+  try{ if(AB>=0&&PINS[AB]){ sessionStorage.setItem('ameu-pin-'+BR[AB].id,PINS[AB]); sessionStorage.setItem('ameu-ret',JSON.stringify({b:BR[AB].id,d:openIdx!==null&&LIST[openIdx]?LIST[openIdx].id:'salon'})); } }catch(e){}
 });
 $('#close').onclick=closeDetail;
 det.addEventListener('click',e=>{ if(e.target===det||e.target.id==='dwrap') closeDetail(); });
@@ -1455,6 +1455,22 @@ function start(){
   Promise.race([ready,new Promise(ok=>setTimeout(ok,4000))]).then(()=>{ T0=performance.now(); requestAnimationFrame(tick); });
 }
 start();
+/* ---- 모닝브리핑에서 돌아오면: 같은 탭에 넘겨 둔 지점 비밀번호로 바로 풀고, 보던 살롱·디자이너 화면을 다시 엽니다 ---- */
+addEventListener('pageshow',e=>{ if(e.persisted){ try{sessionStorage.removeItem('ameu-ret')}catch(_){} } });
+(async function mbReturn(){
+  let r=null; try{ r=JSON.parse(sessionStorage.getItem('ameu-ret')||'null'); sessionStorage.removeItem('ameu-ret'); }catch(e){}
+  if(!r) return;
+  const b=BR.findIndex(B=>B.id===r.b); if(b<0) return;
+  let pin=null; try{ pin=sessionStorage.getItem('ameu-pin-'+r.b); }catch(e){}
+  if(!pin||!(window.crypto&&crypto.subtle)) return;
+  let data=null;
+  try{ const res=await fetch('ameu-data-'+r.b+'.enc',{cache:'no-store'}); if(!res.ok) return; data=JSON.parse(new TextDecoder().decode(await decryptBytes(await res.arrayBuffer(),pin))); }catch(e){ return; }
+  await new Promise(ok=>{ const w=()=>introDone?ok():setTimeout(w,100); w(); });
+  if(AB>=0&&AB!==b) return;
+  PINS[b]=pin; UNL[b]=true; applyReal(b,data); setBranch(b); document.body.classList.remove('lk'); lastInput=performance.now();
+  const i=Math.max(0,LIST.findIndex(d=>d&&d.id===r.d));
+  setTimeout(()=>{ if(openIdx===null&&AB===b) openDetail(i); },900);
+})();
 </script>
 </body>
 </html>
